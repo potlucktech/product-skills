@@ -65,17 +65,18 @@ flowchart TD
     commit --> prevq{Next unit deploys to production?}
     prevq -- yes, first time --> prev{{"Preview checkpoint: you try the app<br/>and finish pending manual steps"}}
     prevq -- no --> p0q
-    prev --> p0q
+    prev --> mq{{"Merge to release?<br/>You're asked, with what it ships"}}
+    mq --> p0q
     p0q{Last P0 unit done?}
     p0q -- yes --> p0c{{"P0 checkpoint: you use the P0 journeys,<br/>check the hypothesis-metric events<br/>and that needed providers are connected,<br/>run /product-launch-audit before real users"}}
     p0q -- no --> more
     p0c --> more{More units?}
     more -- yes --> risk
     more -- no --> done([Milestone moved to history;<br/>pull request ready])
-    done --> merge{{"You merge to release,<br/>whenever you want to ship"}}
+    done --> merge{{"Merge to release?<br/>You're asked, with what it ships"}}
 
     classDef you fill:#fff4d6,stroke:#c99a2e,color:#3d2e00;
-    class gitq,merge,guard,ask,approve,adrq,hr,pick,stuck,unitdone,prev,p0c you;
+    class gitq,merge,mq,guard,ask,approve,adrq,hr,pick,stuck,unitdone,prev,p0c you;
 ```
 
 Yellow boxes are where the skill stops and waits for you.
@@ -92,7 +93,7 @@ Yellow boxes are where the skill stops and waits for you.
 | Connect unit | For a provider pick the architecture plan deferred: choose the provider and set up its account when its unit starts, right before the first deploy or the first unit that needs it. Until then the app runs on a local stand-in. |
 | After each unit | Run the manual walkthrough steps, including any paid live test, whose cost is shown first. Say whether to commit and push it to the milestone branch, which never deploys; with `AUTO_COMMIT: true` it happens without asking. |
 | Preview checkpoint | Before the first unit that deploys to production: try the app locally or on a preview deploy, walk every journey built so far, and finish pending manual steps. Production work waits for your go-ahead. |
-| Release | Merge the milestone's pull request when you want to ship, mid-milestone or at the end. The agent can't push the deploy branch or merge. |
+| Release | You're asked whether to merge the milestone's pull request when the milestone is done, after the preview go-ahead, and before a new milestone starts while one is unmerged; you can also ask to release at any checkpoint. On yes, the agent merges once CI passes. It never pushes the deploy branch directly. |
 | P0 checkpoint | Use the P0 journeys hands-on, confirm the hypothesis-metric events arrive and the providers needed before real users are connected, and run `/product-launch-audit` before real users. The skill waits for you to start it. |
 
 ## What you get

@@ -36,7 +36,7 @@ applicable safeguards before the data or use they protect is enabled, even at an
 | Reading secret files | The value goes to the model provider |
 | `rm -rf`, `reset --hard`, `clean -f` | They destroy uncommitted work |
 | Force-push | Rewrites the remote's history |
-| Pushing to `deploy_branch` (also `--all`, `--mirror`), `gh pr merge` | Merging into the deploy branch releases to production, and a deploy can't be called back. The user merges the milestone's pull request |
+| Pushing to `deploy_branch` (also `--all`, `--mirror`) | It releases without the pull request's CI or the user's yes, and a deploy can't be called back. Releases go through the milestone's pull request, merged after the user says yes |
 | `DROP`/`TRUNCATE`, `curl \| sh` | They act outside the repo. The real lock is the dev login without delete |
 | `terraform destroy`, `railway down`, cloud `delete`/`destroy` | They act on infrastructure. The real lock is dev credentials only |
 | Editing the guardrail config | An agent that loosens its own locks can then do something irreversible |

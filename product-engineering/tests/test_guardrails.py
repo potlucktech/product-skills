@@ -170,13 +170,12 @@ class HookTests(RepoCase):
     def test_deploy_branch_is_the_users_to_release(self):
         git(self.root, "branch", "-M", "main")
         for cmd in ("git push origin main", "git push origin HEAD:main", "git push origin +feature:refs/heads/main",
-                    "git push", "git push -u origin HEAD", "git push --all origin", "git add . && git push origin main",
-                    "gh pr merge 12 --squash"):
+                    "git push", "git push -u origin HEAD", "git push --all origin", "git add . && git push origin main"):
             with self.subTest(cmd=cmd):
                 self.assertEqual(self.hook("Bash", command=cmd).returncode, 2)
         git(self.root, "checkout", "-qb", "milestone/02-sharing")
         for cmd in ("git push -u origin milestone/02-sharing", "git push", "git push -u origin HEAD",
-                    "git push -n origin main", "gh pr create --fill", "gh pr view"):
+                    "git push -n origin main", "gh pr create --fill", "gh pr view", "gh pr merge 12 --merge"):
             with self.subTest(cmd=cmd):
                 self.assertEqual(self.hook("Bash", command=cmd).returncode, 0)
 

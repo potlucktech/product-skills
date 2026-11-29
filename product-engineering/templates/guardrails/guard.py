@@ -5,7 +5,7 @@ Installed to .claude/hooks/guard.py by scripts/gen_guardrails.py and registered 
 .cursor/hooks.json (preToolUse, beforeReadFile) and .codex/hooks.json (PreToolUse). Each harness's
 event is normalized to Claude Code's tool names first. Blocks only what git can't undo:
 secret reads (they reach the model provider), edits to the guardrails themselves, commands that
-destroy uncommitted work or act outside the repo, and releases (pushing or merging into the deploy branch). Best-effort: a shell can dodge pattern checks,
+destroy uncommitted work or act outside the repo, and pushing the deploy branch (releases go through the milestone pull request). Best-effort: a shell can dodge pattern checks,
 so the credentials and sandbox are the real boundary.
 """
 
@@ -51,7 +51,6 @@ def verifier_check(cfg: dict, tool: str, args: dict) -> str | None:
 
 
 GIT_PUSH = re.compile(r"^git\s+(?:-C\s+\S+\s+)?push\b(.*)$")
-PR_MERGE = re.compile(r"^gh\s+pr\s+merge\b")
 PUSH_VALUE_FLAGS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
 
 
@@ -64,13 +63,11 @@ def current_branch() -> str:
 
 
 def deploy_check(cfg: dict, cmd: str) -> str | None:
-    """Merging into the deploy branch is a release, and releases are the user's call."""
+    """Pushing the deploy branch releases without the pull request, its CI and the user's yes."""
     deploy = cfg.get("deploy_branch", "main")
     if not deploy:
         return None
     for seg in filter(None, (s.strip() for s in re.split(r"&&|\|\||[;|\n]", cmd))):
-        if PR_MERGE.match(seg):
-            return "merging a pull request is a release; the user merges it"
         m = GIT_PUSH.match(seg)
         if not m:
             continue
@@ -95,7 +92,7 @@ def deploy_check(cfg: dict, cmd: str) -> str | None:
         targets = [r.lstrip("+").split(":")[-1] or r for r in refspecs] or [here]
         targets = [here if t == "HEAD" else t for t in targets]
         if any(t in (deploy, f"refs/heads/{deploy}") for t in targets):
-            return f"{deploy} is the deploy branch: pushing it releases. Push the milestone branch and let the user merge"
+            return f"{deploy} is the deploy branch: pushing it releases. Push the milestone branch; merge its pull request once the user says yes"
     return None
 
 
