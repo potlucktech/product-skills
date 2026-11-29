@@ -21,7 +21,8 @@ flowchart TD
     architecture[Architecture baseline or impact review:<br/>metrics, analytics tool and PII rules] --> setup
 
     subgraph P0["Phase 0 · Setup, once per repo"]
-        setup[CONFIG.md: commands, paths, models] --> guard{{"You run the guardrail generator,<br/>configure approved services,<br/>and set up analytics now or later"}}
+        setup[CONFIG.md: commands, paths, models] --> gitq{{"You choose: commit and push<br/>each unit automatically,<br/>or ask at each checkpoint"}}
+        gitq --> guard{{"You run the guardrail generator,<br/>configure approved services,<br/>and set up analytics now or later"}}
         guard --> check[Guardrail check returns ok]
     end
 
@@ -72,7 +73,7 @@ flowchart TD
     more -- no --> done([Milestone moved to history])
 
     classDef you fill:#fff4d6,stroke:#c99a2e,color:#3d2e00;
-    class guard,ask,approve,adrq,hr,pick,stuck,unitdone,prev,p0c you;
+    class gitq,guard,ask,approve,adrq,hr,pick,stuck,unitdone,prev,p0c you;
 ```
 
 Yellow boxes are where the skill stops and waits for you.
@@ -81,7 +82,7 @@ Yellow boxes are where the skill stops and waits for you.
 
 | Stop | What you do |
 |---|---|
-| Phase 0 setup | Run the guardrail generator yourself and configure approved service credentials. Choose whether to set up analytics accounts now or later; later is fine. The agent never handles credentials. |
+| Phase 0 setup | Choose whether finished units are committed and pushed automatically or only when you say so (`AUTO_COMMIT`). Run the guardrail generator yourself and configure approved service credentials. Choose whether to set up analytics accounts now or later; later is fine. The agent never handles credentials. |
 | Unclear behaviour | Answer a concrete question with options. The agent never guesses product behaviour. |
 | Plan checkpoint | Approve the milestone plan, unit contracts and ADRs before any code. |
 | Architecture decision | Approve a new or changed material choice; an already-approved choice need not be selected again. Required decisions are recorded as ADRs. |
