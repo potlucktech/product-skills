@@ -167,6 +167,27 @@ class HookTests(RepoCase):
             with self.subTest(tool=tool, args=args):
                 self.assertEqual(self.hook(tool, **args).returncode, 2)
 
+    def test_deploy_branch_is_the_users_to_release(self):
+        git(self.root, "branch", "-M", "main")
+        for cmd in ("git push origin main", "git push origin HEAD:main", "git push origin +feature:refs/heads/main",
+                    "git push", "git push -u origin HEAD", "git push --all origin", "git add . && git push origin main",
+                    "gh pr merge 12 --squash"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.hook("Bash", command=cmd).returncode, 2)
+        git(self.root, "checkout", "-qb", "milestone/02-sharing")
+        for cmd in ("git push -u origin milestone/02-sharing", "git push", "git push -u origin HEAD",
+                    "git push -n origin main", "gh pr create --fill", "gh pr view"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.hook("Bash", command=cmd).returncode, 0)
+
+    def test_deploy_branch_comes_from_the_config(self):
+        cfg_path = self.root / ".agent/guardrails.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["deploy_branch"] = "production"
+        cfg_path.write_text(json.dumps(cfg))
+        self.assertEqual(self.hook("Bash", command="git push origin production").returncode, 2)
+        self.assertEqual(self.hook("Bash", command="git push origin main").returncode, 0)
+
     def test_blocks_destructive_infra_commands(self):
         for cmd in ("terraform destroy -auto-approve", "railway down", "railway volume delete pg-data",
                     "aws rds delete-db-instance --db-instance-identifier prod", "aws s3 rb s3://backups --force",
@@ -182,7 +203,6 @@ class HookTests(RepoCase):
             ("Write", {"file_path": "history/decisions/002-new.md"}),
             ("Edit", {"file_path": "src/app.py"}),
             ("Bash", {"command": "git commit -m x"}),
-            ("Bash", {"command": "git push origin main"}),
             ("Bash", {"command": "cat history/decisions/001-baseline.md"}),
             ("Edit", {"file_path": "history/decisions/001-baseline.md"}),
             ("Bash", {"command": "git branch -D old-idea"}),

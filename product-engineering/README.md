@@ -21,7 +21,7 @@ flowchart TD
     architecture[Architecture baseline or impact review:<br/>metrics, analytics tool and PII rules] --> setup
 
     subgraph P0["Phase 0 · Setup, once per repo"]
-        setup[CONFIG.md: commands, paths, models] --> gitq{{"You choose: commit and push<br/>each unit automatically,<br/>or ask at each checkpoint"}}
+        setup[CONFIG.md: commands, paths, models] --> gitq{{"You choose: commit and push each unit<br/>automatically, or ask at each checkpoint;<br/>and which branch deploys"}}
         gitq --> guard{{"You run the guardrail generator,<br/>configure approved services,<br/>and set up analytics now or later"}}
         guard --> check[Guardrail check returns ok]
     end
@@ -38,7 +38,8 @@ flowchart TD
     end
 
     seams --> approve{{"You approve the plan"}}
-    approve --> adr
+    approve --> branch[Milestone branch and pull request]
+    branch --> adr
 
     adr{Needs an architecture decision?} -- yes --> adrq{{"You choose an option;<br/>an ADR is written"}}
     adr -- no --> risk
@@ -57,8 +58,8 @@ flowchart TD
         refix -- after 3 fails --> stuck{{"You decide"}}
         refix --> verify
         verify -- pass --> scribe[Phase 6 · Sync living specs]
-        scribe --> unitdone{{"You run the manual steps<br/>and choose: commit and push,<br/>commit only, or not yet"}}
-        unitdone --> commit[Commit as chosen; push waits for<br/>the preview go-ahead if it deploys]
+        scribe --> unitdone{{"You run the manual steps<br/>and say whether to commit and push"}}
+        unitdone --> commit[Unit committed and pushed<br/>to the milestone branch]
     end
 
     commit --> prevq{Next unit deploys to production?}
@@ -70,10 +71,11 @@ flowchart TD
     p0q -- no --> more
     p0c --> more{More units?}
     more -- yes --> risk
-    more -- no --> done([Milestone moved to history])
+    more -- no --> done([Milestone moved to history;<br/>pull request ready])
+    done --> merge{{"You merge to release,<br/>whenever you want to ship"}}
 
     classDef you fill:#fff4d6,stroke:#c99a2e,color:#3d2e00;
-    class gitq,guard,ask,approve,adrq,hr,pick,stuck,unitdone,prev,p0c you;
+    class gitq,merge,guard,ask,approve,adrq,hr,pick,stuck,unitdone,prev,p0c you;
 ```
 
 Yellow boxes are where the skill stops and waits for you.
@@ -82,14 +84,15 @@ Yellow boxes are where the skill stops and waits for you.
 
 | Stop | What you do |
 |---|---|
-| Phase 0 setup | Choose whether finished units are committed and pushed automatically or only when you say so (`AUTO_COMMIT`). Run the guardrail generator yourself and configure approved service credentials. Choose whether to set up analytics accounts now or later; later is fine. The agent never handles credentials. |
+| Phase 0 setup | Choose whether finished units are committed and pushed automatically or only when you say so (`AUTO_COMMIT`), and name the branch your host deploys from (`deploy_branch`). Run the guardrail generator yourself and configure approved service credentials. Choose whether to set up analytics accounts now or later; later is fine. The agent never handles credentials. |
 | Unclear behaviour | Answer a concrete question with options. The agent never guesses product behaviour. |
 | Plan checkpoint | Approve the milestone plan, unit contracts and ADRs before any code. |
 | Architecture decision | Approve a new or changed material choice; an already-approved choice need not be selected again. Required decisions are recorded as ADRs. |
 | High-risk unit | Approve its design and locks before it's built. |
 | Connect unit | For a provider pick the architecture plan deferred: choose the provider and set up its account when its unit starts, right before the first deploy or the first unit that needs it. Until then the app runs on a local stand-in. |
-| After each unit | Run the manual walkthrough steps, including any paid live test, whose cost is shown first. Choose whether to commit and push the unit, commit only, or hold it; with `AUTO_COMMIT: true` it's committed and pushed without asking. |
+| After each unit | Run the manual walkthrough steps, including any paid live test, whose cost is shown first. Say whether to commit and push it to the milestone branch, which never deploys; with `AUTO_COMMIT: true` it happens without asking. |
 | Preview checkpoint | Before the first unit that deploys to production: try the app locally or on a preview deploy, walk every journey built so far, and finish pending manual steps. Production work waits for your go-ahead. |
+| Release | Merge the milestone's pull request when you want to ship, mid-milestone or at the end. The agent can't push the deploy branch or merge. |
 | P0 checkpoint | Use the P0 journeys hands-on, confirm the hypothesis-metric events arrive and the providers needed before real users are connected, and run `/product-launch-audit` before real users. The skill waits for you to start it. |
 
 ## What you get

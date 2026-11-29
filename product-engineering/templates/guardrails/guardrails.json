@@ -9,6 +9,8 @@
     ".cursorignore", ".geminiignore", ".claude/agents/loop-*.md", ".codex/agents/loop_*.toml",
     ".cursor/hooks.json", ".cursor/agents/loop-*.md", ".codex/hooks.json", ".github/workflows/guardrails.yml"
   ],
+  "_deploy_branch": "The branch your host deploys from. The agent can't push to it or merge pull requests; merging is the release, and that is the user's call.",
+  "deploy_branch": "main",
   "verifier_bash_allow": [],
   "append_only_paths": ["history/decisions/**", "history/milestones/**"],
   "adr_required_paths": [

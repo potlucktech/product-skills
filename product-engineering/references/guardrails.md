@@ -29,13 +29,14 @@ applicable safeguards before the data or use they protect is enabled, even at an
      - **Codex** (`.codex/agents/`): no per-agent lock; a subagent inherits the parent session's sandbox. Low risk: run it as a subagent and rely on the fingerprint. Medium and high risk: run Phase 5 in a fresh `codex --sandbox read-only` session given only the verifier's inputs. If the test command must write (caches, temp databases), use `--sandbox workspace-write` and rely on the fingerprint.
      - Everywhere: `check_loop.py fingerprint` before and after catches anything that slips through.
 
-**Lock only what git can't undo.** Git rolls back edits to tracked files, so those get checks, not locks: commits and pushes are allowed, edits to `history/` and the design system are flagged by `check_loop.py` rather than blocked. Each unit is committed and pushed at its checkpoint: after asking the user, or without asking when `AUTO_COMMIT` in `CONFIG.md` is `true`. What git can't undo gets a lock:
+**Lock only what git can't undo.** Git rolls back edits to tracked files, so those get checks, not locks: commits and pushes are allowed, edits to `history/` and the design system are flagged by `check_loop.py` rather than blocked. Each unit is committed and pushed to its milestone branch at its checkpoint: after asking the user, or without asking when `AUTO_COMMIT` in `CONFIG.md` is `true`. What git can't undo gets a lock:
 
 | Locked | Why git doesn't help |
 | :--- | :--- |
 | Reading secret files | The value goes to the model provider |
 | `rm -rf`, `reset --hard`, `clean -f` | They destroy uncommitted work |
 | Force-push | Rewrites the remote's history |
+| Pushing to `deploy_branch` (also `--all`, `--mirror`), `gh pr merge` | Merging into the deploy branch releases to production, and a deploy can't be called back. The user merges the milestone's pull request |
 | `DROP`/`TRUNCATE`, `curl \| sh` | They act outside the repo. The real lock is the dev login without delete |
 | `terraform destroy`, `railway down`, cloud `delete`/`destroy` | They act on infrastructure. The real lock is dev credentials only |
 | Editing the guardrail config | An agent that loosens its own locks can then do something irreversible |

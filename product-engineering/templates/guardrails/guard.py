@@ -4,8 +4,8 @@
 Installed to .claude/hooks/guard.py by scripts/gen_guardrails.py and registered in .claude/settings.json,
 .cursor/hooks.json (preToolUse, beforeReadFile) and .codex/hooks.json (PreToolUse). Each harness's
 event is normalized to Claude Code's tool names first. Blocks only what git can't undo:
-secret reads (they reach the model provider), edits to the guardrails themselves, and commands that
-destroy uncommitted work or act outside the repo. Best-effort: a shell can dodge pattern checks,
+secret reads (they reach the model provider), edits to the guardrails themselves, commands that
+destroy uncommitted work or act outside the repo, and releases (pushing or merging into the deploy branch). Best-effort: a shell can dodge pattern checks,
 so the credentials and sandbox are the real boundary.
 """
 
@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -46,6 +47,55 @@ def verifier_check(cfg: dict, tool: str, args: dict) -> str | None:
     for seg in filter(None, (s.strip() for s in re.split(r"&&|\|\||[;|\n]", cmd))):
         if not CHECKER_RE.match(seg) and not any(seg == a or seg.startswith(a + " ") for a in allow):
             return f"the verifier may only run read-only commands, check_loop.py, and verifier_bash_allow; blocked: {seg[:80]}"
+    return None
+
+
+GIT_PUSH = re.compile(r"^git\s+(?:-C\s+\S+\s+)?push\b(.*)$")
+PR_MERGE = re.compile(r"^gh\s+pr\s+merge\b")
+PUSH_VALUE_FLAGS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+
+
+def current_branch() -> str:
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True, timeout=5)
+        return r.stdout.strip()
+    except (OSError, ValueError):
+        return ""
+
+
+def deploy_check(cfg: dict, cmd: str) -> str | None:
+    """Merging into the deploy branch is a release, and releases are the user's call."""
+    deploy = cfg.get("deploy_branch", "main")
+    if not deploy:
+        return None
+    for seg in filter(None, (s.strip() for s in re.split(r"&&|\|\||[;|\n]", cmd))):
+        if PR_MERGE.match(seg):
+            return "merging a pull request is a release; the user merges it"
+        m = GIT_PUSH.match(seg)
+        if not m:
+            continue
+        try:
+            words = shlex.split(m.group(1))
+        except ValueError:
+            words = m.group(1).split()
+        if any(w in ("-n", "--dry-run") for w in words):
+            continue
+        if any(w in ("--all", "--mirror") for w in words):
+            return f"pushing every branch includes {deploy}, the deploy branch; push the milestone branch by name"
+        positional, skip = [], False
+        for w in words:
+            if skip:
+                skip = False
+            elif w in PUSH_VALUE_FLAGS:
+                skip = True
+            elif not w.startswith("-"):
+                positional.append(w)
+        refspecs = positional[1:]
+        here = current_branch()
+        targets = [r.lstrip("+").split(":")[-1] or r for r in refspecs] or [here]
+        targets = [here if t == "HEAD" else t for t in targets]
+        if any(t in (deploy, f"refs/heads/{deploy}") for t in targets):
+            return f"{deploy} is the deploy branch: pushing it releases. Push the milestone branch and let the user merge"
     return None
 
 
@@ -83,6 +133,9 @@ def check(cfg: dict, tool: str, args: dict) -> str | None:
         for pat in cfg.get("denied_bash_patterns", []):
             if re.search(pat, cmd, re.IGNORECASE):
                 return f"command blocked by guardrail pattern {pat!r}"
+        reason = deploy_check(cfg, cmd)
+        if reason:
+            return reason
         try:
             tokens = shlex.split(cmd)
         except ValueError:

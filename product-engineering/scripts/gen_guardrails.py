@@ -251,6 +251,7 @@ def gen_agents_md(root: Path, cfg: dict) -> None:
         "- Changes need a new ADR in `history/decisions/` (design system): " + ", ".join(f"`{g}`" for g in cfg.get("adr_required_paths", [])),
         "- Never run: " + ", ".join(f"`{p}`" for p in cfg.get("denied_bash_prefixes", [])) + ", `DROP TABLE`, `curl | sh`, `git commit --no-verify`, "
         "or destructive infrastructure commands (`terraform destroy`, `railway down`, cloud `delete`/`destroy`)",
+        f"- Never push to `{cfg.get('deploy_branch', 'main')}` (the deploy branch) or merge pull requests: merging is the release, and the user does it. Push the milestone branch.",
         "- Only dev credentials belong here. Never look for or use production credentials, and never act on production. On a credential error, stop and ask.",
     ]
     write_block(root / "AGENTS.md", "\n".join(lines), "<!-- guardrails:start -->", "<!-- guardrails:end -->")
