@@ -1,266 +1,202 @@
 ---
 name: product-architecture
 description: >-
-  Create an upfront, founder-readable architecture plan for a new product, or review the
-  architecture impact of a consequential feature or project checkpoint. Covers infrastructure,
-  code quality, security and data, observability and cost, and failure and rollback. Use before
-  implementation begins, or when a change could alter system boundaries, data ownership,
-  integrations, deployment, risk, or operating costs.
+  Create a founder-readable architecture plan for a new product, or review the architecture
+  impact of a consequential feature or checkpoint. Walks the user through technology choices and
+  vendors one decision at a time, covering infrastructure, code quality, security and data,
+  observability and cost, and failure and rollback. Use before implementation begins, or when a
+  change could alter system boundaries, data ownership, integrations, deployment, risk, or
+  operating costs.
 ---
 
 # product-architecture
 
-Turn product scope and real constraints into a coherent, appropriately flexible architecture
-before implementation. Review it again when consequential changes could invalidate its
-assumptions. This is a **planning skill**, not a launch audit or a living specification of
-shipped behavior. It recommends a concrete, stage-appropriate technology stack and gets the
-user's approval before treating that stack as selected.
+Turn product scope and real constraints into an approved architecture plan before
+implementation, and review it when consequential changes could invalidate it. The plan,
+`specs/product/architecture-plan.md`, is the intended system: what kind of technology each part
+is, which vendors provide it, what is still open, and the safeguards each use needs.
+`product-engineering` builds against it and keeps `specs/engineering/` describing what actually
+shipped; `product-launch-audit` checks the running app. An approved plan is not evidence that
+anything shipped or is safe to launch.
 
-The architecture plan records the approved intended system, consequential decisions, and a
-concise dated implementation status; it changes when material decisions or their status change.
-Detailed current behavior belongs in the living `specs/engineering/` documents maintained by
-`product-engineering`. `product-launch-audit` separately assesses the running product's launch
-readiness. An approved plan alone does not establish what has shipped or whether it is safe to
-launch.
+## When to use
 
-## When to Use
+- **New product:** once its core journeys are clear, before the first implementation plan.
+- **Checkpoint:** before a change to a system boundary, data ownership or sensitivity,
+  authentication, an external service or model provider, deployment, reliability needs, or a
+  material cost; when the product stage changes; or when an open question or deferred pick
+  reaches the point by which it must be settled.
+- **Existing product without a plan:** establish a baseline from the shipped system before a
+  cross-cutting change.
 
-- **New product:** after product scope is clear enough to describe its core journeys and before
-  the first implementation plan or code.
-- **Architecture checkpoint:** before a new or changed decision that adds or changes a system
-  boundary, data ownership or sensitivity, authentication, an external service, AI processing,
-  deployment, reliability expectations, or a material cost driver.
-- **Existing product without an architecture map:** establish a baseline from the shipped
-  system before planning a cross-cutting change.
+Not for routine features inside established boundaries.
 
-Do not run for every unit or routine localized feature. `product-launch-audit` evaluates whether
-an existing app is ready to go live; this skill decides how the system should fit together and
-how it should evolve.
+## Principles
 
-Keep the plan concise enough to read as a shared project-wide reference. A target architecture
-is the simplest coherent design for the confirmed stage and known product scope, not a forecast
-of scale-stage infrastructure. Include a later component when it serves a concrete planned
-requirement, not merely because the product might grow. Distinguish an approved future choice
-from an option to evaluate later; do not make a deferred component an implicit default.
+- **Favor simplicity.** Prefer the simplest overall design that meets the goals at this stage,
+  and make every option you present a simple design, not just the recommendation. Judge the
+  whole system, not each part on its own: picking the best tool for every part can add up to a
+  complicated whole. Each extra service, deploy, language or layer has a cost, so add one only
+  when a stated goal needs it, and name the goal. Keep to well-trodden shapes: usually a web app
+  with a server, one managed database as the source of truth, and standard sign-in; a mobile app,
+  extension, CLI or static site when the product calls for it. Add a later component only for a
+  concrete planned need, and label it.
+- **Don't reshape the system around a risk.** A risk, an open legal question or an uncertain
+  constraint gets ordinary controls (what is stored, who can see it, retention, takedown) and a
+  gate, and goes to qualified review. If a risk seems to demand an unusual design, show the
+  conventional option beside it with what each costs, and let the user choose.
+- **Technology first, then vendor.** The technology choice is what the code depends on
+  ("a relational database through an ORM") and changes only through a review. The vendor
+  ("Postgres on Neon") is swappable unless the code uses its own features, so each vendor names
+  what to avoid.
+- **The user decides; the plan records.** Options and tradeoffs are discussed in the
+  conversation. The plan states each outcome once, in one section, and links to it elsewhere.
+- **Founder-readable and honest.** Explain terms briefly; frame tradeoffs as user impact, risk,
+  cost and reversibility. Mark estimates, assumptions and unverified provider or legal terms;
+  never guess. Budgets are in USD unless the user names another currency. Write no application
+  code and never call a design secure because it is documented.
 
 ## Product stages
 
-- **Finding Product-Market-Fit (PMF):** Testing whether a specific group finds enough value to
-  return, pay, or change its behavior, including pilots and early products searching for fit.
-  Prioritize learning quickly while protecting users and their data.
-- **Growth:** There is meaningful evidence that the product works for a group of users; the
-  focus is acquiring and serving more of them reliably. Make delivery, support, and operations
-  repeatable.
-- **Scale:** Usage is substantial or demanding, and failures or inefficiencies have broader
-  impact. Multiple teams, complex operations, or stricter customer expectations may also drive
-  this stage. Manage reliability, security, cost, and coordination across a larger system.
+- **Finding Product-Market-Fit (PMF):** testing whether a specific group finds enough value to
+  return, pay, or change its behavior, including pilots. Prioritize learning quickly while
+  protecting users and their data.
+- **Growth:** evidence that the product works for a group; the focus is acquiring and serving
+  more of them reliably. Make delivery, support and operations repeatable.
+- **Scale:** substantial or demanding usage where failures have broad impact, or multiple teams
+  and stricter expectations. Manage reliability, security, cost and coordination.
 
-These are not strict user-count or revenue thresholds. Assess actual risks independently: a
-small product handling highly sensitive data may need stronger controls immediately, while a
-popular but simple product may not need elaborate infrastructure.
-
-## Inputs and Boundaries
-
-- Read the product spec and flows, if present. For new products with unclear user outcomes,
-  scope, or priorities, recommend the user run `/product-scoping` first and stop; do not invoke
-  it automatically. A sufficiently clear scope does not require that skill or its files.
-- Inspect the relevant code and `specs/engineering/` for an existing product. Check dependency
-  manifests and lockfiles, runtime/framework configuration, deployment files, database and
-  authentication setup, and existing engineering documentation. Report the verified current
-  stack separately from the proposed stack; name the evidence and clearly say when a layer is
-  absent or cannot be verified. Do not infer an existing stack from skills, examples, or
-  documentation that does not describe the shipped application.
-- Use an already confirmed product stage when available; otherwise briefly explain Finding
-  Product-Market-Fit (PMF), Growth, and Scale using the definitions above, then ask the user to
-  confirm one. Do not silently apply scale assumptions to an early product or defer controls
-  needed for its actual risks.
-- Treat provider choices, capacity estimates, and user-provided constraints as facts only when
-  supported. Mark estimates and assumptions, and surface material unknowns instead of guessing.
-- When a budget is discussed or estimated, express it in USD unless the user explicitly names a
-  different currency. Do not ask the user which currency to use.
-- Keep the plan understandable to a non-technical founder: explain technical terms briefly and
-  frame tradeoffs as user impact, risk, cost, and reversibility.
-- Do not write application code, implement infrastructure, or claim a design is secure or
-  production-ready just because it is documented.
+These are not user-count thresholds. Judge actual risk: a small product with sensitive data may
+need strong controls now; a popular simple one may not need elaborate infrastructure.
 
 ## Workflow
 
-### 1. Establish the planning boundary
+### 1. Gather context
 
-Summarize the product or change, its stage, the critical user journeys, known constraints, and
-what is intentionally out of scope. For a checkpoint, identify the affected parts of the
-existing architecture and distinguish unchanged areas from proposed changes.
+- **Product:** read the spec and its flows. If outcomes, scope or priorities are unclear for a
+  new product, recommend `/product-scoping` and stop.
+- **Stage:** use a confirmed stage; otherwise explain the three briefly and ask the user to pick
+  one.
+- **Existing code:** read manifests, framework and deployment config, database and auth setup,
+  and `specs/engineering/`. Note what is verified with its evidence; never infer a stack from
+  skills or docs that don't describe the shipped app.
+- **Existing plan:** start with what it left open: open questions, assumptions, deferred picks
+  and deferred safeguards, and where the code now differs from the plan. Settle what the code or
+  specs answer and say how. Bring the rest to the user one at a time, most urgent first, as in
+  the guided session below.
 
-If a missing answer could materially change the system shape or a hard-to-reverse decision,
-ask a focused question before finalizing. Otherwise record it as an assumption or an open
-question with a recommended default.
+Ask a focused question only when the answer could change the system shape or a hard-to-reverse
+choice; otherwise record an assumption or open question with a recommended default.
 
-### 2. Draw the system shape
+### 2. Shape the system
 
-Create one concise system-context diagram and explain it in plain language. Show only
-meaningful elements:
+Draw one system diagram (actors, components, data stores and what each owns, external services
+and what crosses each boundary, trust boundaries) and the critical flows. Then work out the
+choices pillar by pillar. These are prompts, not sections to fill: decide what the stage needs
+and name what would justify more.
 
-- users and other actors;
-- application components and their responsibilities;
-- data stores and the data each owns;
-- external services and what crosses each boundary;
-- trust boundaries and important synchronous or asynchronous flows.
+1. **Infrastructure & hosting:** deployment shape, environments, stateful services, access to
+   production, traffic and availability assumptions.
+2. **Code quality & testing:** module boundaries, core logic versus adapters, what is tested and
+   how; for AI features, how output quality is evaluated before release.
+3. **Security & data:** source of truth and what each store owns, data classification,
+   ownership and access enforcement, sign-in, secrets, retention and deletion, data sent to third
+   parties or AI providers.
+4. **Observability & cost:** how failures surface, recurring and usage-based costs, and the
+   analytics plan below.
+5. **Failure & rollback:** likely failures, safe retry, backups and restore, deploy rollback,
+   and who acts when recovery is manual.
 
-Name boundaries and responsibilities before recommending products or frameworks. Then propose
-a concrete stack sized to the confirmed product stage, existing codebase, and constraints.
-For each stack layer, give a recommended option, a credible alternative, the reason for the
-recommendation, and known cost or migration implications. Mark unknown prices as estimates or
-unknowns; do not imply that a recommendation is already selected.
+**Analytics: always ask**, even when setup waits. Agree which metrics matter, starting with the
+spec's hypothesis metric, and who or what reads each; every event must feed a named metric,
+report or decision. Recommend a tool, or record "choose before real users". Record the PII rules
+for event data (what is never sent, what is hashed or truncated), applied through the tool's own
+settings and filtering hook, and when events must arrive (default: the hypothesis metric's events
+before real users). Session replay and acquisition tracking are not defaults: replay only where
+it answers a real question, with masking, access, retention, disclosure and consent, off for real
+users until verified; acquisition tracking when there is traffic to attribute.
 
-State project-wide defaults and data ownership explicitly: identify each source of truth, what
-data it owns, and what supporting stores or services may and may not own. Map components to
-the initial delivery or a later concrete need, with the condition for introducing them. A later
-need can be a later unit in the same milestone; this does not change Engineering's flow-coverage
-rules. For deferred safeguards, state the interim boundary and the release or usage gate that
-must hold until those safeguards are verified. Do not prescribe infrastructure for speculative
-needs.
+**Risks and safeguards.** From the spec and the actual data flows, identify the risk profiles
+that apply (generative AI, personal or sensitive data, payments, healthcare, copyrighted or
+user-posted content, consequential decisions) and the main delivery risks. Ask about unknown
+users, data, jurisdictions or providers where they change the answer. For each, record the
+safeguard, how it is verified, and the use it gates: what must hold before development, real
+data, release, or a specific feature, and what can safely wait with its interim boundary and
+revisit trigger. For generative AI, cover data sent to providers, their retention and training
+terms, misuse, and a proportionate evaluation. Flag where qualified legal or domain advice is
+needed. A deferral never overrides a guardrail; if an unknown could change a needed control, keep
+that use gated.
 
-### 3. Plan against the five pillars
+### 3. Guided session: technology, then vendors
 
-Use the five pillars below as design prompts. For each, state the proposed approach, the risk
-it addresses, and what is deliberately deferred. Tailor depth to the product stage and mark a
-pillar or concern not applicable only with a reason.
+Settle the choices with the user one decision at a time, not as one proposal to approve.
 
-1. **Infrastructure & hosting** — deployment shape, environments, stateful services, backups,
-   access to production, and relevant traffic or availability assumptions.
-2. **Code quality & testing** — component boundaries, core logic versus adapters, contracts
-   between components, the critical paths to test, and how the design avoids costly coupling.
-3. **Security & data** — data classification and ownership, authentication and authorization
-   boundaries, secrets, third-party and AI data flows, and relevant retention or deletion needs.
-4. **Observability & cost** — what must be measured to know critical flows work, where failures
-   will surface, major recurring or usage-based costs, and the controls or thresholds to review.
-5. **Failure & rollback** — likely dependency and data failures, safe retry or recovery behavior,
-   backup/restore and deployment rollback approach, and who needs to act when recovery is manual.
+1. **Overview first:** the system in plain words and every recommended choice in one line each,
+   so the user sees where the session is going.
+2. **One real decision per question,** in dependency order: language and framework (for a new
+   product; hosting follows from it), hosting, data, sign-in, AI, analytics. A decision is real
+   when more than one option would suit this product as scoped. For each, say in a sentence what
+   is being decided and why it matters here; compare the simple options that meet the goals in a
+   short table with what each is good at, its downsides for this product (the recommendation's
+   too), cost, and lock-in. Weigh how each would feel to the user (load and response times on
+   their devices) alongside quality; mention it where the options differ, as a consideration
+   rather than a constraint unless the spec sets a target. Recommend; and ask which the user wants,
+   recommendation first, as a multiple-choice question where the tool offers one. Settle the
+   technology before its vendor.
+3. **Show every valid option; don't decide for the user.** List more complicated alternatives
+   the user might expect under the table, one line each: "Also possible: a separate API and
+   React app. Worth it if the screens become a rich editor or a mobile app shares the API." The
+   user can choose one or ask for a full comparison. If only one simple option suits, state it
+   with its downsides and confirm it; never add a weak alternative to fill a table. Features the
+   spec defers or rules out (offline, native apps) are not options. The system shape is a
+   question only when the product could reasonably take more than one.
+4. **Group the easy ones:** choices that follow from the spec, earlier answers or existing code
+   get one confirmation.
+5. **When the user changes something,** say whether it changes the vendor (Postgres to SQLite:
+   still relational) or the technology (relational to a document store), and what it costs. Then
+   revisit only the agreed choices it affects (SQLite needs a persistent disk, which affects
+   hosting). If it conflicts with a guardrail or safeguard, say so and offer the closest choice
+   that fits.
+6. **Decide later:** offer it for a vendor when the code can run on a standard stand-in until a
+   named point: a local database, an auth library, local file storage, an email stub. Record
+   "choose before <first deploy | the first unit that needs it | real users>" with the stand-in;
+   until then the code uses only the standard interface. Don't offer it when the code would be
+   built on the vendor's own SDK, auth, runtime or database from day one, or when the choice would
+   change the technology; say why. A deferred AI provider means re-running prompts and
+   evaluations once chosen.
 
-Always ask about analytics; it is part of the long-term plan even when setup waits. Agree with
-the user which metrics matter, starting with the spec's hypothesis metric, and who or what reads
-each one: every planned event must feed a named metric, report or decision. Recommend a tool for
-those metrics (for example PostHog or Mixpanel); if the user wants to decide later, record
-"choose before real users" instead of inventing one. Record the PII rules for event data (what is
-never sent, what is hashed or truncated, such as user IDs, emails, free text and IP addresses),
-applied through the tool's own settings and filtering hook where available. Record when it must
-be live: by default, events behind the hypothesis metric arriving before real users. Setting up
-accounts can wait until then.
+Keep each question to a sentence and a table, never dropping the downsides, and don't re-explain
+an accepted choice.
 
-Session replay and acquisition tracking are not defaults. Recommend replay only where it would
-answer a real question (complex UI flows, unexplained drop-off), and record its masking,
-exclusions, access, retention, disclosure and consent; it stays off for real users until those
-are verified. Plan acquisition tracking for when there is traffic to attribute, usually launch.
-Do not assume scrubbed data is anonymous or legal requirements are satisfied; record material
-unknowns and required review.
+### 4. Review
 
-Do not turn every checklist row into a new service or process. State the minimum adequate
-approach for the current stage and name the condition that would justify strengthening it.
+**Agent review.** Write the plan to `specs/product/architecture-plan.md` as Proposed, using
+`templates/ARCHITECTURE_PLAN_TEMPLATE.md`, then check it and fix what you find:
+- every critical flow walks through the diagram with a clear owner for each piece of data and a
+  response to each failure;
+- the choices fit together (hosting runs the chosen database and runtime, sign-in fits data
+  ownership) and nothing uses a vendor feature the plan says to avoid;
+- each pillar and risk is covered or marked not applicable with a reason, and each deferred
+  vendor or safeguard has a stand-in or interim boundary and a gate;
+- it is right-sized, and each fact appears once.
 
-#### Risk profiles and safeguards
+Anything that changes a choice the user made goes back to the user.
 
-Identify and discuss relevant product characteristics, using the product spec if available but
-also assessing the actual scope and data flows independently. Examples include generative AI,
-personal or sensitive data (including health information), healthcare workflows, payments,
-and decisions with consequential effects on people. Profiles overlap, are not exhaustive, and
-do not by themselves establish legal obligations. Ask targeted questions about unknown data,
-users, jurisdictions, providers, and intended use where these affect the assessment.
+**User review.** Show a one-screen summary: the system in a few lines, the technology choices and
+vendors in one line each (deferred picks with their gate), the risks that need attention first,
+what the agent review changed, and what is open. Ask for approval or changes; handle a change as
+in the guided session and show the summary again. Don't mark the plan Approved or hand off until
+the user approves the choices and every blocking question.
 
-For each applicable profile, record the use case and data involved, potential harms, applicable
-requirements or unresolved questions, and safeguards in the architecture plan. Profiles are a
-cross-cutting lens on the five pillars, not an additional pillar: keep the profile summary
-concise and reference details recorded under the relevant pillars, risks or deferred work
-instead of duplicating them. Distinguish:
+### 5. Hand off and keep current
 
-- controls needed before development, testing with real data, an initial release, or another
-  specific use; and how each will be verified;
-- controls that can safely wait, their interim boundary, concrete activation or release gate,
-  owner, and revisit trigger.
+Mark the plan Approved, give the user its path and the open questions, and recommend running
+`/product-engineering` when they are ready; don't invoke it. Engineering builds against the plan
+without re-asking settled choices or building deferred work early, records durable decisions as
+ADRs, and updates the plan's Status. A deferred component is not drift because it is unbuilt.
 
-For generative AI, discuss data sent to providers, retention and training terms, privacy, output
-failure and misuse, and an evaluation approach proportionate to the use case before affected
-use; identify coverage or process that can grow later. For sensitive or regulated data, discuss
-classification, minimization, access, retention, providers and jurisdiction-specific
-obligations as applicable. Mark obligations and provider terms unverified until confirmed; flag
-when qualified legal or domain advice is needed. A user-approved deferral cannot override an
-existing guardrail or allow a blocked use before its prerequisites are verified. If an unknown
-could change a necessary control, keep the affected use gated until resolved.
-
-### 4. Surface and resolve consequential decisions
-
-List decisions that constrain multiple components or are expensive to change, such as data
-ownership, identity, sync, trust boundaries, or deployment shape. For each, explain the options,
-tradeoffs, recommendation, confidence, and cost of changing it later.
-
-Include an **Existing Technology Stack Findings** section and a **Proposed Technology Stack**
-table covering the frontend framework, backend framework/runtime, hosting/deployment, database,
-authentication, AI/model integration, and observability/analytics when applicable. For each
-applicable layer, state what the codebase currently uses (with evidence or "none found"), what
-you recommend, a credible alternative, fit/tradeoff, and cost assumption or unknown. Explain
-why you recommend retaining or changing the existing choice.
-
-Present material architecture forks and the proposed stack to the user and explicitly ask for
-approval or changes. Do not mark the plan Approved or hand it to `product-engineering` until the
-user approves the stack and all blocking decisions. Record approved choices and unresolved
-questions in the plan. Record decisions requiring a durable decision record as ADRs through
-`product-engineering`; do not duplicate ADRs in this plan.
-
-### 5. Check coherence and right-size the plan
-
-Walk the critical journeys through the diagram. Confirm that each data flow has a clear owner,
-each external dependency has a defined boundary, and failures or sensitive operations have an
-appropriate response. Call out contradictions, unowned responsibilities, and risks that testing
-or a launch audit cannot fix after the fact.
-
-Prefer the simplest design that meets the stated stage and constraints. For uncertain or
-reversible choices, prefer a small validating step over a commitment. Be explicit about what
-does not need to be decided yet.
-
-### 6. Deliver and hand off
-
-Write the initial proposal to `specs/product/architecture-plan.md`. For a checkpoint, preserve
-the approved baseline and add a dated **Architecture Impact Review**: what changed, which pillars
-and decisions are affected, and whether the baseline remains valid. Mark the review proposed
-until approved; do not mark the existing approved baseline proposed or replace it with an
-unapproved decision. Do not rewrite an approved ADR; create a superseding ADR when needed.
-
-Use `templates/ARCHITECTURE_PLAN_TEMPLATE.md`. Write the initial plan or checkpoint review as
-Proposed, then present:
-
-1. the system diagram and its plain-language explanation;
-2. the five-pillar summary and the risks that need attention first;
-3. the verified existing stack findings, followed by the proposed technology stack, alternatives,
-   reasons to retain/change the current choices, and cost assumptions;
-4. consequential decisions, alternatives, and open questions;
-5. what is intentionally deferred and the trigger to revisit it.
-
-Pause and ask the user to approve or change new or changed material decisions. For an initial
-plan, ask for approval of the proposed stack and update the plan status to Approved after
-approval. For a checkpoint, record approval on the review; retain unchanged approved choices
-without asking again. When a review changes a decision, update the plan's current effective
-decision summary after approval and retain the prior decision and rationale in the dated review
-or an existing ADR. Tell the user the approved plan path and unresolved questions, and recommend
-running `/product-engineering` when they are ready to plan implementation. Stop; do not invoke
-the other skill automatically.
-Make clear which decisions are approved now, which are approved for a later concrete need, and
-which are only options. Engineering maps them into milestones without re-approving settled
-choices or building deferred components early.
-
-After implementation, `product-engineering` updates the living `specs/engineering/` description
-to reflect what actually shipped. Keep the approved target and a concise, dated implementation
-status in `specs/product/architecture-plan.md`; distinguish evidence recorded at planning time
-from current reality. A deferred component is not a deviation simply because it is unbuilt.
-Update status when it changes, and use an impact review for material changes to decisions.
-
-## Checkpoint Triggers
-
-Re-run a focused impact review when any of these changes:
-
-- product stage, expected scale, or availability needs;
-- data sensitivity, ownership, retention, or access patterns;
-- an important integration, model provider, or deployment boundary;
-- a critical user journey's failure or recovery requirements;
-- recurring or variable operating cost beyond the agreed assumptions;
-- a foundational architectural decision or its enforcement mechanism.
-
-Routine changes that stay within established boundaries need no architecture checkpoint.
+For a checkpoint, keep the approved plan and add a dated entry under **Architecture impact
+reviews**: what changed and why, what it affects, and what it replaces. Ask the user to approve
+only new or changed choices. Once approved, update the affected sections so the plan stays the
+current intended system, and keep the previous decision in the review entry or a superseding ADR.
+Never rewrite an approved ADR.

@@ -68,7 +68,7 @@ When planning build units and formulating test matrices in Phase 1, evaluate eac
 
 Do not guess or assume product behavior. Ask the user concrete, structured questions:
 1. **Identify the Gap**: State the scenario and trigger (e.g. *"When a user abandons an in-flight AI extraction mid-stream..."*).
-2. **Present Concrete Options**: Provide 2–3 clear trade-offs (e.g., *Option A: Discard all partial state immediately; Option B: Save draft with resume chip*).
+2. **Present Concrete Options**: Lay out the realistic options and their trade-offs; don't pad with weak ones (e.g., *Option A: Discard all partial state immediately; Option B: Save draft with resume chip*).
 3. **Recommend a Default**: Prefix the recommended option with `(Recommended)` based on system invariants or standard UX patterns.
 4. **Lock Answer into Contract**: Record the user's chosen outcome directly into the unit's $T$ or $M$ scenario.
 

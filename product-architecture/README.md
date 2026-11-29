@@ -1,54 +1,59 @@
 # product-architecture
 
-Creates a founder-readable architecture baseline before implementation, then checks it again
-when meaningful changes could invalidate it. It uses five architecture pillars to plan the system
-instead of auditing a running app. It is not a living specification of shipped behavior: detailed current
-behavior belongs in `specs/engineering/`. The plan records approved intent and a concise dated
-implementation status. It proposes a concrete technology stack and pauses for your approval
-before marking the plan approved.
+Creates a founder-readable architecture plan before implementation, and reviews it when a
+consequential change could invalidate it. It walks you through the choices one decision at a
+time, technology first and then vendor, and writes the outcome as a short design doc. The plan
+is the intended system; what actually shipped lives in `specs/engineering/`.
 
 ## Flow
 
-```text
-Product scope → Architecture baseline → Product-engineering milestone plan
-                       ↑
-      consequential feature or project checkpoint
+```mermaid
+flowchart TD
+    scope[Product spec] --> open{Existing plan?}
+    open -->|yes| oq{{"Settle what it left open first"}}
+    open -->|no| shape
+    oq --> shape[Shape the system: diagram, flows, five pillars, analytics, risks]
+    shape --> guided{{"Guided session: one decision at a time, technology then vendor;<br/>you choose, or decide later"}}
+    guided -->|you change an earlier choice| effects[Revisit only the choices it affects]
+    effects --> guided
+    guided -->|all agreed| areview[Agent reviews the written plan and fixes gaps]
+    areview --> hreview{{"Stop: you review a one-screen summary and approve"}}
+    hreview -->|changes| effects
+    hreview -->|approved| plan[Approved architecture plan]
+    plan --> eng[product-engineering]
+    checkpoint[Consequential change, stage change, or an open question comes due] --> review[Focused impact review]
+    review --> plan
 ```
 
-The initial plan covers the system shape, critical data flows, and decisions across:
+## What you get
 
-- infrastructure and hosting;
-- code quality and testing;
-- security and data;
-- observability and cost;
-- failure and rollback.
+`specs/product/architecture-plan.md`, a design doc in seven sections:
 
-It names what needs to be decided now, what can stay flexible, and what change should trigger
-another review. It names project-wide defaults, data ownership, and concrete later needs without
-designing speculative scale infrastructure. A checkpoint is a focused architecture impact
-review, not a full rewrite.
+1. **Context and scope**
+2. **Goals and non-goals**
+3. **Architecture:** an overview diagram with critical flows; technology choices grouped by the
+   five pillars (infrastructure & hosting, code quality & testing, security & data, observability
+   & cost, failure & rollback), including the analytics plan; and a vendors table with what to
+   avoid so each vendor stays swappable
+4. **Alternatives considered**
+5. **Risks and safeguards**, each with the use it gates
+6. **Open questions and deferred work**, each with when it must be settled
+7. **Status**, plus dated architecture impact reviews
 
-## What You Get
+How it gets there:
+- It prefers a conventional shape that fits the product (usually a web app with a server, one
+  managed database and standard sign-in) and handles risks with ordinary controls, not unusual
+  designs.
+- Each question compares the realistic options with their downsides and a recommendation. A
+  vendor can wait ("decide later") when the app can run on a local stand-in until a named point,
+  such as the first deploy.
+- It always asks about analytics: the metrics that matter, who reads each, PII rules, and when
+  events must arrive. Account setup can wait.
+- The agent reviews the whole plan before you see it; you approve once.
+- A later run starts with what the plan left open.
 
-- `specs/product/architecture-plan.md`, a proposed design kept distinct from the architecture
-  that has actually shipped;
-- a system-context diagram and plain-language explanation;
-- verified findings about the existing stack (or an explicit note that none was found);
-- a recommended technology stack with alternatives and cost assumptions for you to approve;
-- an analytics plan: the metrics that matter and who reads each, the recommended tool, PII rules for
-  event data, and when it must be live (by default, before real users). Account setup can wait;
-  replay and acquisition tracking are planned only where they answer a real question;
-- which components are needed now, approved for a concrete later need, or only options;
-- risk profiles and safeguards, including what is needed before a particular use and what can
-  safely wait with a clear boundary and trigger;
-- interim boundaries and release gates for safely deferred controls;
-- stage-appropriate risks, decisions, assumptions, and revisit triggers;
-- a recommendation to run `/product-engineering` when ready, without invoking it automatically.
-
-Budgets are stated in USD by default unless you explicitly specify another currency.
-
-Use [SKILL.md](SKILL.md) for the workflow and
-[ARCHITECTURE_PLAN_TEMPLATE.md](templates/ARCHITECTURE_PLAN_TEMPLATE.md) for the output.
+Budgets are in USD unless you name another currency. See [SKILL.md](SKILL.md) for the workflow
+and [the template](templates/ARCHITECTURE_PLAN_TEMPLATE.md) for the output.
 
 ## Works With
 

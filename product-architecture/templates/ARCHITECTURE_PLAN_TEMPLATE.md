@@ -1,25 +1,30 @@
-# Architecture Plan — [Product or Milestone]
+# Architecture Plan — [Product]
 
-*Keep this a concise project-wide reference for the confirmed stage and concrete scope. Do not
-design speculative scale infrastructure. Clearly label decisions, later approved choices, and
-options that still require evaluation or approval.*
+**Status:** [Proposed | Approved YYYY-MM-DD] · **Stage:** [Finding Product-Market-Fit (PMF) |
+Growth | Scale] · **Product spec:** [link]
 
-**Status:** Proposed  
-**Stage:** [Finding Product-Market-Fit (PMF) / Growth / Scale]  
-**Scope:** [New product baseline / Architecture impact review]  
-**Related product spec:** [path or N/A]  
-**Date:** [YYYY-MM-DD]
-**Technology stack approval:** [Pending / Approved]
+*Each fact lives in one section; elsewhere, link to it. Explain terms briefly for a
+non-technical founder. Delete these italic notes.*
 
-## Purpose and Boundaries
+## 1. Context and scope
 
-- **Product or change:** [What is being built or changed]
-- **Critical journeys:** [The user flows the design must support]
-- **In scope:** [Systems and responsibilities covered]
-- **Out of scope:** [Explicit exclusions]
-- **Constraints:** [Verified technical, operational, regulatory, or budget constraints]
+[What the product is and who it's for, in a short paragraph. Which journeys this plan covers now,
+and which later features it leaves room for.]
 
-## System Shape
+**Constraints:** [Verified technical, legal, budget or product constraints, from the spec or the
+user.]
+
+## 2. Goals and non-goals
+
+**Goals**
+- [What the architecture must achieve, stated as outcomes: "preview in under 1 second", "each
+  library readable only by its owner"]
+
+**Non-goals:** [What it deliberately does not do.]
+
+## 3. Architecture
+
+### Overview
 
 ```mermaid
 flowchart LR
@@ -28,130 +33,91 @@ flowchart LR
     App --> External[External service]
 ```
 
-Replace this example with the actual proposed boundaries and flows. Label important data
-ownership and trust boundaries; avoid detail that does not affect a decision.
+*Replace with the real system: actors, components, data stores, external services, trust
+boundaries. Mark later components (P1, P2, option).*
 
-### Components and Responsibilities
+[Plain-language explanation of how it fits together. Describe each component once, here.]
 
-| Component | Role and data ownership / default | Does not own | Initial delivery | Later need / trigger | Decision status |
-|---|---|---|---|---|---|
-| [Component] | [Responsibility; source of truth if applicable] | [Boundary] | [Implement / defer] | [Concrete requirement or condition, not speculative scale] | [Proposed / approved / option] |
+**Critical flows**
+1. **[Journey]:** [actor → components → data or service → outcome]
 
-### Critical Data Flows
+### Technology choices
 
-1. [Actor/action → components → data or external services → user-visible outcome]
+*What kind of thing each part is, and why, without vendor names. Group by pillar. Include data
+and ownership choices (what is stored, who can read it) as well as technology. Mark anything
+for a later feature with when it arrives. A pillar with nothing to decide gets one line saying
+why.*
 
-## Five-Pillar Architecture
+#### Infrastructure & hosting
+- [Deployment shape, environments, access to production, stateful services]
 
-| Pillar | Proposed approach for this stage | Main risk addressed | Deferred / revisit trigger |
-|---|---|---|---|
-| Infrastructure & hosting | | | |
-| Code quality & testing | | | |
-| Security & data | | | |
-| Observability & cost | | | |
-| Failure & rollback | | | |
+#### Code quality & testing
+- [Language and module boundaries, what is tested and how, AI evaluation if any]
 
-### Analytics
+#### Security & data
+- [Source of truth and what it stores, ownership enforcement, sign-in, secrets, deletion]
 
-*Always fill this in, even when setup waits. No event without a reader.*
+#### Observability & cost
+- [Error capture, budget, cost review]
+- **Analytics:** [Counts or identified events, through what wrapper, and the PII rules: what is
+  never sent, what is hashed or truncated, enforced in the wrapper and the tool's settings.]
 
-| Metric (hypothesis metric first) | Reader: report, dashboard or decision | Events needed |
+  | Metric (hypothesis metric first) | Read by | Events |
+  |---|---|---|
+  | | | |
+
+  [When events must arrive (default: before real users). Session replay: not planned, or the
+  question it answers and its gates. Acquisition tracking: not yet, or when.]
+
+#### Failure & rollback
+- [Backups and restore, deploy rollback, what the app does when something fails, who recovers]
+
+### Vendors
+
+*One row per service. "Avoid" is what would lock the pick in. A deferred pick names its
+stand-in and the point by which it must be chosen. Costs are estimates in USD.*
+
+| For | Pick | Status | Avoid (lock-in) | Cost |
+|---|---|---|---|---|
+| [Hosting] | [Vendor] | [Approved \| Choose before <gate>; <stand-in> until then \| Option] | [Vendor-only features] | [Estimate] |
+
+## 4. Alternatives considered
+
+- **[Option not chosen]:** [what it offered, and why it lost for this product]
+
+## 5. Risks and safeguards
+
+*Risks that cut across the design: risk profiles such as personal data, generative AI, payments
+or copyrighted content, plus the main delivery risks. Unknown legal or provider obligations are
+marked unverified and sent for qualified review.*
+
+| Risk | Safeguard | When, and gate |
 |---|---|---|
-| | | |
+| [Risk and what is unknown] | [Control and how it is verified] | [Before which use; what stays off until then] |
 
-- **Tool:** [Recommended tool, or "choose before real users"]
-- **PII rules for event data:** [Never sent; hashed or truncated; applied through the tool's settings or filtering hook]
-- **Must be live by:** [Default: hypothesis-metric events arriving before real users]
-- **Session replay:** [Not planned | Planned for <question it answers>, with masking, access, retention and consent gates]
-- **Acquisition tracking:** [Not yet | Planned for <launch or traffic milestone>]
+## 6. Open questions and deferred work
 
-## Risk Profiles and Safeguards
+**To validate in the first units**
+- [Assumption, and what happens if it fails]
 
-*Assess actual use cases and data flows, not labels alone. Examples include generative AI,
-sensitive personal data, healthcare, payments, and consequential decisions. State "None
-identified" with a reason when appropriate; record material unknowns rather than guessing legal
-or provider requirements. These profiles cut across the five pillars; summarize and reference
-details there or in risks and deferred work instead of repeating them.*
+**Open, with when they must be settled**
+- [Question, recommended default. **Settle by <point>.**]
 
-| Profile and use case / data | Potential harm and applicable requirements or unknowns | Safeguards needed now, before which use, and verification | Safely deferred safeguards, interim boundary, gate, owner and revisit trigger |
-|---|---|---|---|
-| [Profile] | [Risk, evidence or unresolved obligation] | [Control, specific activation/release gate, evidence] | [Later control, safe boundary, responsible owner and trigger; or none] |
+**Deferred**
+- [Feature or control, and when it is revisited]
 
-*For generative AI, include a proportionate evaluation approach and data-provider/privacy
-considerations. Do not expose real users or data to an affected use while required safeguards
-or material uncertainties remain unresolved.*
+**Decisions to record as ADRs when built:** [list, or none]
 
-## Existing Technology Stack Findings
+## 7. Status
 
-*Date these findings as a snapshot. Report only what repository evidence verifies. Cite manifests, configuration, deployment files, or engineering docs. Use "None found" or "Unable to verify" instead of guessing.*
+- **As of [YYYY-MM-DD]:** [What is built, what remains; link `specs/engineering/` for detail.]
 
-**Findings as of:** [YYYY-MM-DD]
+## Architecture impact reviews
 
-| Layer | Found in codebase | Evidence | Impact on recommendation |
-|---|---|---|---|
-| Frontend framework/runtime | | | |
-| Backend framework/runtime | | | |
-| Hosting/deployment | | | |
-| Database | | | |
-| Authentication | | | |
-| AI/model integration | | | |
-| Observability/analytics | | | |
+*Checkpoints only, newest first. Approved changes also update the sections above.*
 
-## Proposed Technology Stack
-
-*Recommendations are not selected until the user approves them. Express budget estimates in USD unless the user names another currency.*
-
-| Layer | Existing choice | Recommended option | Alternative | Why retain/change; fit and tradeoffs | Cost assumption or unknown | User decision |
-|---|---|---|---|---|---|
-| Frontend framework | | | | | | Pending |
-| Backend framework/runtime | | | | | | Pending |
-| Hosting/deployment | | | | | | Pending |
-| Database | | | | | | Pending |
-| Authentication | | | | | | Pending |
-| AI/model integration | | | | | | Pending |
-| Observability/analytics | | | | | | Pending |
-
-### Approval Questions
-
-- [Ask the user to approve or change the proposed stack and blocking architecture decisions.]
-
-## Consequential Decisions
-
-| Decision | Options and tradeoffs | Recommendation | Confidence / cost to change |
-|---|---|---|---|
-| [Decision] | [Options] | [Choice and why] | [Confidence and reversibility] |
-
-### ADRs to Record
-
-- [Decision that needs a durable ADR, or "None identified"]
-
-## Risks, Assumptions, and Open Questions
-
-- **Risk:** [Impact, likelihood, and mitigation or acceptance]
-- **Assumption:** [Evidence, confidence, and how to validate]
-- **Open question:** [Question, recommendation, and whether it blocks planning]
-- **Budget:** [Separate any AI spending cap from platform and other operating costs; give estimated recurring/usage-based costs and assumptions in USD by default, including exclusions and unknowns]
-
-## Deliberately Deferred
-
-- [Concrete later need, whether the technology is approved or only an option, and when to revisit]
-- [Deferred control, interim safe boundary, and release/usage gate; or none]
-
-## Implementation Status
-
-*A brief dated summary of what has shipped versus what remains planned. Detailed current
-behavior belongs in `specs/engineering/`; link it rather than duplicating it.*
-
-- **As of [YYYY-MM-DD]:** [Implemented, deferred, and links to shipped-system specs]
-
-## Architecture Impact Review
-
-*For checkpoint reviews only.*
-
-- **Review date and status:** [YYYY-MM-DD; Proposed / Approved]
-- **Change and reason:** [What prompted this review]
-- **Affected components, flows, and pillars:** [What changes]
-- **New or superseded decisions:** [Decision references]
-- **Effective decision after approval:** [Current choice and boundary; retain prior decision in this review or an ADR]
-- **Does the baseline remain coherent?** [Yes / No, with explanation]
-- **Follow-up before implementation:** [Actions or none]
+### [YYYY-MM-DD]: [Change] — [Proposed | Approved]
+- **What changed and why:** [ ]
+- **Sections and decisions affected:** [ ]
+- **Previous decision:** [what it replaces, or link the superseded ADR]
+- **Follow-up before implementation:** [ ]

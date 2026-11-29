@@ -28,7 +28,7 @@ flowchart TD
     check --> frame
 
     subgraph P1["Phase 1 · Milestone plan & unit contracts"]
-        frame[Read architecture: use now,<br/>defer, boundaries and gates] --> seq[Sequence units:<br/>skeleton → P0 → P1 → P2;<br/>analytics later = instrumentation unit as last P0]
+        frame[Read architecture: use now,<br/>defer, boundaries and gates] --> seq[Sequence units:<br/>skeleton → P0 → P1 → P2;<br/>deferred provider pick = Connect unit before its gate;<br/>analytics later = instrumentation unit as last P0]
         seq --> contracts[Write every unit contract up front:<br/>tests, manual steps, events, risk]
         contracts --> scen[Find edge and failure scenarios]
         scen -- unclear behaviour --> ask{{"You clarify"}}
@@ -45,8 +45,11 @@ flowchart TD
 
     subgraph LOOP["For each unit, in order"]
         risk{High risk?} -- yes --> hr{{"You approve the design and locks"}}
-        risk -- no --> tests
-        hr --> tests
+        risk -- no --> conn
+        hr --> conn
+        conn{Connect unit for a deferred pick?} -- yes --> pick{{"You choose the provider<br/>and set up the account"}}
+        conn -- no --> tests
+        pick --> tests
         tests[Phase 3 · Write tests first,<br/>confirm they fail] --> build[Phase 4 · Build until green, then simplify]
         build --> verify[Phase 5 · Independent verifier]
         verify -- fail --> refix[New maker fixes,<br/>new verifier re-checks]
@@ -56,15 +59,19 @@ flowchart TD
         scribe --> unitdone{{"You run the manual steps"}}
     end
 
-    unitdone --> p0q{Last P0 unit done?}
-    p0q -- yes --> p0c{{"P0 checkpoint: you use the P0 journeys,<br/>check the hypothesis-metric events,<br/>run /product-launch-audit before real users"}}
+    unitdone --> prevq{Next unit deploys to production?}
+    prevq -- yes, first time --> prev{{"Preview checkpoint: you try the app<br/>and finish pending manual steps"}}
+    prevq -- no --> p0q
+    prev --> p0q
+    p0q{Last P0 unit done?}
+    p0q -- yes --> p0c{{"P0 checkpoint: you use the P0 journeys,<br/>check the hypothesis-metric events<br/>and that needed providers are connected,<br/>run /product-launch-audit before real users"}}
     p0q -- no --> more
     p0c --> more{More units?}
     more -- yes --> risk
     more -- no --> done([Milestone moved to history])
 
     classDef you fill:#fff4d6,stroke:#c99a2e,color:#3d2e00;
-    class guard,ask,approve,adrq,hr,stuck,unitdone,p0c you;
+    class guard,ask,approve,adrq,hr,pick,stuck,unitdone,prev,p0c you;
 ```
 
 Yellow boxes are where the skill stops and waits for you.
@@ -78,8 +85,10 @@ Yellow boxes are where the skill stops and waits for you.
 | Plan checkpoint | Approve the milestone plan, unit contracts and ADRs before any code. |
 | Architecture decision | Approve a new or changed material choice; an already-approved choice need not be selected again. Required decisions are recorded as ADRs. |
 | High-risk unit | Approve its design and locks before it's built. |
+| Connect unit | For a provider pick the architecture plan deferred: choose the provider and set up its account when its unit starts, right before the first deploy or the first unit that needs it. Until then the app runs on a local stand-in. |
 | After each unit | Run the manual walkthrough steps, including any paid live test, whose cost is shown first. |
-| P0 checkpoint | Use the P0 journeys hands-on, confirm the hypothesis-metric events arrive, and run `/product-launch-audit` before real users. The skill waits for you to start it. |
+| Preview checkpoint | Before the first unit that deploys to production: try the app locally or on a preview deploy, walk every journey built so far, and finish pending manual steps. Production work waits for your go-ahead. |
+| P0 checkpoint | Use the P0 journeys hands-on, confirm the hypothesis-metric events arrive and the providers needed before real users are connected, and run `/product-launch-audit` before real users. The skill waits for you to start it. |
 
 ## What you get
 
@@ -88,6 +97,7 @@ Yellow boxes are where the skill stops and waits for you.
 - Tests written before the code at four levels: unit, integration, end-to-end and live.
 - `history/decisions/`: an ADR for each architecture and guardrail decision.
 - Living specs in `specs/engineering/`, kept in sync with shipped code.
+- A **Connect <provider>** unit for each provider pick the architecture plan deferred, right before its gate; earlier units build against a local stand-in.
 - Events only for the metrics the architecture plan names, through one `track()` wrapper that applies its PII rules. If you set analytics up later, one instrumentation unit adds it before the P0 checkpoint. Replay and a reporting unit only when the plan calls for them.
 
 ## Works with

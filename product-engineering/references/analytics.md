@@ -1,10 +1,10 @@
 # Analytics: planned metrics, set up when needed
 
-The approved architecture plan's **Analytics** section decides what is measured: the metrics that
+The approved architecture plan's **analytics plan** (under Observability & cost) decides what is measured: the metrics that
 matter (the hypothesis metric first), who or what reads each, the tool, the PII rules for event
 data, and when it must be live. Build only what it plans. **No event without a reader**: every
 event feeds a named metric, report or decision, and an event whose metric is dropped is removed in
-the same unit, with its tests. If the plan has no Analytics section, ask the user to run
+the same unit, with its tests. If the plan has no analytics plan, ask the user to run
 `/product-architecture` for a focused review rather than inventing metrics.
 
 Account setup is the user's choice: now, in Phase 0, or later. Later is a normal choice, not an

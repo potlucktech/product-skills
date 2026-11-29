@@ -32,7 +32,7 @@ VIEWPORT_BREAKPOINTS: 1440, 1280, 991, 767, 479, 375
 # min-width/max-width media queries so wide-screen tiers aren't missed.
 PARITY_REFERENCE_URL: 
 
-# Analytics follows the architecture plan's Analytics section. ANALYTICS_SETUP is `now` or `later`
+# Analytics follows the architecture plan's analytics plan (under Observability & cost). ANALYTICS_SETUP is `now` or `later`
 # (Phase 0 asks; later is fine). Leave the other fields blank until the tool is chosen; the values
 # below are illustrative. Separate dev and prod projects; a human configures the keys.
 ANALYTICS_SETUP: later

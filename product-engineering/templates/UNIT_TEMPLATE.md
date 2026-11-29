@@ -85,7 +85,7 @@
 - **M4 [Live]** — *(units with a paid or non-automatable outside call)* **Cost**: [e.g. ~$0.30 per run: 12 model calls | free, but needs a real phone]. **When**: [unit checkpoint, P0 checkpoint, and whenever <prompt/model/provider> changes]. **Steps**: [...]. **Expected**: [...]. Run by the user, or by the orchestrator only with the user's OK for that run.
 
 ### C. Instrumentation
-*Only events behind a metric in the architecture plan's Analytics section, emitted through the `track()` wrapper (`ANALYTICS_PLATFORM` in CONFIG.md). Write `None` if this unit produces no planned metric. Reporting unit: list the dashboards/queries built instead.*
+*Only events behind a metric in the architecture plan's analytics plan, emitted through the `track()` wrapper (`ANALYTICS_PLATFORM` in CONFIG.md). Write `None` if this unit produces no planned metric. Reporting unit: list the dashboards/queries built instead.*
 - `[event_name]` — [Trigger]. Properties: `[prop]`, `[prop]`. Metric: [planned metric it feeds]
 
 ---
