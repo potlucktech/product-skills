@@ -56,10 +56,11 @@ flowchart TD
         refix -- after 3 fails --> stuck{{"You decide"}}
         refix --> verify
         verify -- pass --> scribe[Phase 6 · Sync living specs]
-        scribe --> unitdone{{"You run the manual steps"}}
+        scribe --> unitdone{{"You run the manual steps<br/>and choose: commit and push,<br/>commit only, or not yet"}}
+        unitdone --> commit[Commit as chosen; push waits for<br/>the preview go-ahead if it deploys]
     end
 
-    unitdone --> prevq{Next unit deploys to production?}
+    commit --> prevq{Next unit deploys to production?}
     prevq -- yes, first time --> prev{{"Preview checkpoint: you try the app<br/>and finish pending manual steps"}}
     prevq -- no --> p0q
     prev --> p0q
@@ -86,7 +87,7 @@ Yellow boxes are where the skill stops and waits for you.
 | Architecture decision | Approve a new or changed material choice; an already-approved choice need not be selected again. Required decisions are recorded as ADRs. |
 | High-risk unit | Approve its design and locks before it's built. |
 | Connect unit | For a provider pick the architecture plan deferred: choose the provider and set up its account when its unit starts, right before the first deploy or the first unit that needs it. Until then the app runs on a local stand-in. |
-| After each unit | Run the manual walkthrough steps, including any paid live test, whose cost is shown first. |
+| After each unit | Run the manual walkthrough steps, including any paid live test, whose cost is shown first. Choose whether to commit and push the unit, commit only, or hold it; with `AUTO_COMMIT: true` it's committed and pushed without asking. |
 | Preview checkpoint | Before the first unit that deploys to production: try the app locally or on a preview deploy, walk every journey built so far, and finish pending manual steps. Production work waits for your go-ahead. |
 | P0 checkpoint | Use the P0 journeys hands-on, confirm the hypothesis-metric events arrive and the providers needed before real users are connected, and run `/product-launch-audit` before real users. The skill waits for you to start it. |
 

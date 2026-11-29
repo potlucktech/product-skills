@@ -29,7 +29,7 @@ applicable safeguards before the data or use they protect is enabled, even at an
      - **Codex** (`.codex/agents/`): no per-agent lock; a subagent inherits the parent session's sandbox. Low risk: run it as a subagent and rely on the fingerprint. Medium and high risk: run Phase 5 in a fresh `codex --sandbox read-only` session given only the verifier's inputs. If the test command must write (caches, temp databases), use `--sandbox workspace-write` and rely on the fingerprint.
      - Everywhere: `check_loop.py fingerprint` before and after catches anything that slips through.
 
-**Lock only what git can't undo.** Git rolls back edits to tracked files, so those get checks, not locks: commits and pushes are allowed, edits to `history/` and the design system are flagged by `check_loop.py` rather than blocked. Commits follow `AUTO_COMMIT` in `CONFIG.md`. What git can't undo gets a lock:
+**Lock only what git can't undo.** Git rolls back edits to tracked files, so those get checks, not locks: commits and pushes are allowed, edits to `history/` and the design system are flagged by `check_loop.py` rather than blocked. Each unit is committed and pushed at its checkpoint: after asking the user, or without asking when `AUTO_COMMIT` in `CONFIG.md` is `true`. What git can't undo gets a lock:
 
 | Locked | Why git doesn't help |
 | :--- | :--- |

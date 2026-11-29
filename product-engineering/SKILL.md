@@ -63,7 +63,7 @@ Phases 3–6 repeat for each unit, in plan order.
    - Milestone plans and unit contracts live in `active/`; product scope and the approved architecture plan live in `specs/product/` and can describe future intent. Clearly distinguish target, dated implementation status, and historical findings.
    - `specs/engineering/` describes shipped behavior, not roadmaps or unbuilt features. Gaps between intent and reality go under **Known Gaps**. A spec outlives the milestone that created it.
    - ADRs are written when the decision is made, never edited once accepted; a new ADR supersedes an old one. Finished milestone folders are frozen.
-   - **Git**: commits follow `AUTO_COMMIT` in `CONFIG.md`; when `false` (the default), leave diffs uncommitted for review. Only what git can't undo is denied: force-push, `reset --hard`, `clean -f`, and secrets or user data entering a commit.
+   - **Git**: each unit gets one commit at its Phase 6 checkpoint. With `AUTO_COMMIT: false` (the default) the checkpoint asks the user first; with `true` it commits and pushes without asking. Only what git can't undo is denied: force-push, `reset --hard`, `clean -f`, and secrets or user data entering a commit.
 
 6. **Measure what the plan names.** Analytics follows the approved architecture plan: its metrics, the tool, PII rules and when it must be live. No event without a reader: only units that produce a planned metric emit events, and a dropped metric's events and tests are removed with it. Account setup can wait (Phase 0 asks); the P0 checkpoint is the gate, with the hypothesis-metric events arriving before real users. Replay only when the plan includes it. Full rules: [Analytics](references/analytics.md).
 
@@ -201,7 +201,8 @@ Spawn `loop-scribe` with the contract path, the verdict table, and the diff. Rev
    retrying the sync; do not mark the unit complete.
 2. **Update status**: tick acceptance criteria in the contract, update its row in `plan.md`, and note manual testing observations. **Last unit done**: `git mv active/NN-*/ history/milestones/NN-*/` in the same pass and repoint links to it (`check_loop.py plan` fails on a plan whose units are all done).
 3. **Reference screenshots (UI units)**: capture each page the unit's M steps cover at every `VIEWPORT_BREAKPOINTS` width (signed in through the dev bypass where needed) into `active/NN-*/units/NN-reference/`, and link them from the M step so the user has something to compare against.
-4. **Checkpoint**: present user impact, modified files, test results, the verdict table, and exact M steps for the user, including any paid `[Live]` walkthrough with its cost. Leave diffs uncommitted unless `AUTO_COMMIT` is `true`. Then queue the next unit for Phase 3.
+4. **Checkpoint**: present user impact, modified files, test results, the verdict table, and exact M steps for the user, including any paid `[Live]` walkthrough with its cost. Then commit the unit and queue the next one for Phase 3.
+   - **Commit**: with `AUTO_COMMIT: false`, the checkpoint's decision is whether to commit and push this unit: *commit and push*, *commit only*, or *not yet*. With `true`, commit and push without asking. Stage the unit's files by path (never `git add -A`), make one commit named for the unit, and push the current branch. If pushing that branch deploys to production, push only after the Preview checkpoint go-ahead; until then commit only and say why. On *not yet*, leave the diffs and tell the user the next unit's changes will land in the same uncommitted working tree.
    - **End with the one decision the user must make now, or with nothing.** Don't append side items. Anything unresolved goes in the **Open Questions** section of the unit it blocks and is raised when that unit is next worked on.
 
 ---
