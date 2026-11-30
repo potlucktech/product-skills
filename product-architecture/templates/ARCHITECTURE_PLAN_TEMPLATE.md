@@ -3,10 +3,12 @@
 **Status:** [Proposed | Approved YYYY-MM-DD] · **Stage:** [Finding Product-Market-Fit (PMF) |
 Growth | Scale] · **Product spec:** [link]
 
-*Each fact lives in one section; elsewhere, link to it. Explain terms briefly for a
-non-technical founder. Delete these italic notes.*
+*The tech stack and key decisions come first and should read on their own. Leave out anything
+generic (true of any well-built app: tests, secrets out of code, HTTPS, CI); keep what is
+specific to this product. Each fact lives in one section; elsewhere, link to it. Explain terms
+briefly for a non-technical founder. Delete these italic notes.*
 
-## 1. Context and scope
+## 1. Context, goals and non-goals
 
 [What the product is and who it's for, in a short paragraph. Which journeys this plan covers now,
 and which later features it leaves room for.]
@@ -14,17 +16,39 @@ and which later features it leaves room for.]
 **Constraints:** [Verified technical, legal, budget or product constraints, from the spec or the
 user.]
 
-## 2. Goals and non-goals
-
-**Goals**
+**Goals** (confirmed with the user)
 - [What the architecture must achieve, stated as outcomes: "preview in under 1 second", "each
   library readable only by its owner"]
 
 **Non-goals:** [What it deliberately does not do.]
 
-## 3. Architecture
+## 2. Tech stack
 
-### Overview
+*One row per part. Technology is what the code depends on; the vendor is swappable unless the
+code uses its own features, so "Avoid" names those. A deferred pick names its stand-in and the
+point by which it must be chosen. Later parts name the feature that brings them. Costs are
+estimates in USD.*
+
+| Part | Technology | Vendor | Status | Avoid (lock-in) | Cost |
+|---|---|---|---|---|---|
+| [Language & framework] | [ ] | — | [Decided] | | |
+| [Hosting] | [ ] | [ ] | [Decided \| Choose before <gate>; <stand-in> until then] | [ ] | [ ] |
+| [Database] | [ ] | [ ] | | | |
+| [Sign-in] | [ ] | [ ] | | | |
+| [Analytics] | [ ] | [ ] | | | |
+| [Later: <part> (<feature>)] | [ ] | [Not chosen] | [Choose before <feature>] | | |
+
+## 3. Key decisions
+
+*The choices that shape this product, most consequential first: one entry each. Skip anything
+that follows directly from another decision.*
+
+### [Decision, e.g. "Python with Django"]
+- **Chosen because:** [why, for this product]
+- **Main alternative:** [what it offered, and why it lost here]
+- **Cost to reverse:** [low / medium / high, and what changing it would take]
+
+## 4. Architecture
 
 ```mermaid
 flowchart LR
@@ -33,70 +57,47 @@ flowchart LR
     App --> External[External service]
 ```
 
-*Replace with the real system: actors, components, data stores, external services, trust
-boundaries. Mark later components (P1, P2, option).*
+*Replace with the real system: actors, components, data stores and what each owns, external
+services, trust boundaries. Mark later components (P1, P2, option).*
 
 [Plain-language explanation of how it fits together. Describe each component once, here.]
 
 **Critical flows**
 1. **[Journey]:** [actor → components → data or service → outcome]
 
-### Technology choices
+## 5. Product-specific notes
 
-*What kind of thing each part is, and why, without vendor names. Group by pillar. Include data
-and ownership choices (what is stored, who can read it) as well as technology. Mark anything
-for a later feature with when it arrives. A pillar with nothing to decide gets one line saying
-why.*
+*Only what this product needs beyond standard practice. A pillar with nothing specific says
+"Standard practice" in one line.*
 
-#### Infrastructure & hosting
-- [Deployment shape, environments, access to production, stateful services]
+- **Infrastructure & hosting:** [ ]
+- **Code quality & testing:** [e.g. the core module tested against golden sets; AI evaluation if any]
+- **Security & data:** [what each store owns, who can read it, retention and deletion, data sent
+  to third parties]
+- **Observability & cost:** [ ]
+- **Failure & rollback:** [ ]
 
-#### Code quality & testing
-- [Language and module boundaries, what is tested and how, AI evaluation if any]
+**Analytics:** [The tool (or "choose before real users"), how events are tied to users, and the
+PII rules: what is never sent, what is hashed or truncated, enforced in the wrapper and the
+tool's settings. When events must arrive (default: the hypothesis metric's before real users).
+Session replay: not planned, or the question it answers and its gates. Acquisition tracking: not
+yet, or when.] The metrics themselves are the spec's: [link its metrics section].
 
-#### Security & data
-- [Source of truth and what it stores, ownership enforcement, sign-in, secrets, deletion]
-
-#### Observability & cost
-- [Error capture, budget, cost review]
-- **Analytics:** [Counts or identified events, and the PII rules: what is never sent, what is
-  hashed or truncated, enforced in the tool's settings plus its filtering hook or the app's own
-  wrapper; say which.]
-
-  | Metric (hypothesis metric first) | Read by | Events |
-  |---|---|---|
-  | | | |
-
-  [When events must arrive (default: before real users). Session replay: not planned, or the
-  question it answers and its gates. Acquisition tracking: not yet, or when.]
-
-#### Failure & rollback
-- [Backups and restore, deploy rollback, what the app does when something fails, who recovers]
-
-### Vendors
-
-*One row per service. "Avoid" is what would lock the pick in. A deferred pick names its
-stand-in and the point by which it must be chosen. Costs are estimates in USD.*
-
-| For | Pick | Status | Avoid (lock-in) | Cost |
-|---|---|---|---|---|
-| [Hosting] | [Vendor] | [Approved \| Choose before <gate>; <stand-in> until then \| Option] | [Vendor-only features] | [Estimate] |
-
-## 4. Alternatives considered
-
-- **[Option not chosen]:** [what it offered, and why it lost for this product]
-
-## 5. Risks and safeguards
+## 6. Risks and safeguards
 
 *Risks that cut across the design: risk profiles such as personal data, generative AI, payments
 or copyrighted content, plus the main delivery risks. Unknown legal or provider obligations are
-marked unverified and sent for qualified review.*
+marked unverified and sent for qualified review. Include one row per attack-surface entry point
+(where untrusted input enters, who can reach it, what it can touch), and name the security
+standard engineering and the launch audit verify against.*
+
+**Security standard:** [e.g. OWASP ASVS level 1]
 
 | Risk | Safeguard | When, and gate |
 |---|---|---|
 | [Risk and what is unknown] | [Control and how it is verified] | [Before which use; what stays off until then] |
 
-## 6. Open questions and deferred work
+## 7. Open questions, deferred work and status
 
 **To validate in the first units**
 - [Assumption, and what happens if it fails]
@@ -109,9 +110,8 @@ marked unverified and sent for qualified review.*
 
 **Decisions to record as ADRs when built:** [list, or none]
 
-## 7. Status
-
-- **As of [YYYY-MM-DD]:** [What is built, what remains; link `specs/engineering/` for detail.]
+**Status as of [YYYY-MM-DD]:** [What is built, what remains; link `specs/engineering/` for
+detail.]
 
 ## Architecture impact reviews
 

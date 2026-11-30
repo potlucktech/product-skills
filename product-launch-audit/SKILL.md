@@ -28,6 +28,11 @@ change. For per-unit checks during a build, use `product-engineering`.
    present, including risk profiles, access boundaries, operating assumptions and release or
    usage gates. Independently identify relevant risks from actual use cases and data flows,
    even without a plan. The plan is intent, not evidence that a control shipped.
+   **Attack surface:** take the plan's attack-surface entry points (places untrusted input
+   enters, who can reach each, what it can touch) and its named security standard. Then map the
+   entry points from the actual routes, forms, file and URL handling, webhooks and model calls,
+   and compare the two. Report an entry point that's in the code but missing from the plan as a
+   finding. Without a plan, map from the code alone, and use OWASP ASVS level 1 as the standard.
 2. **Scan.** Run the mechanical checks and read the JSON:
    ```bash
    python .claude/skills/product-launch-audit/scripts/audit_repo.py <path>

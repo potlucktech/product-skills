@@ -9,15 +9,13 @@ is the intended system; what actually shipped lives in `specs/engineering/`.
 
 ```mermaid
 flowchart TD
-    scope[Product spec] --> clear{Scope clear?}
-    clear -->|no, new product| scoping{{"Stop: run product-scoping first"}}
-    clear -->|yes| open{Existing plan?}
-    open -->|yes| oq{{"The change that prompted the run first,<br/>then open items it touches or that are due"}}
-    open -->|no, new product| shape
-    open -->|no, product already built| base[Record the shipped system as built;<br/>assess it against the five pillars and stage]
-    base -->|recommended changes only| guided
+    scope[Product spec] --> open{Existing plan?}
+    open -->|yes| oq{{"Settle what it left open first"}}
+    open -->|no| shape
     oq --> shape[Shape the system: diagram, flows, five pillars, analytics, risks]
-    shape --> guided{{"Guided session: one decision at a time, technology then vendor;<br/>you choose, or decide later"}}
+    shape --> goals{{"You confirm the stage, then the goals and non-goals"}}
+    goals --> overview{{"Overview: the system in plain words and the decisions ahead;<br/>you say when to start"}}
+    overview --> guided{{"Guided session: one decision per question, technology then vendor;<br/>you choose, or decide later"}}
     guided -->|you change an earlier choice| effects[Revisit only the choices it affects]
     effects --> guided
     guided -->|all agreed| areview[Agent reviews the written plan and fixes gaps]
@@ -26,40 +24,44 @@ flowchart TD
     hreview -->|approved| plan[Approved architecture plan]
     plan --> eng[product-engineering]
     checkpoint[Consequential change, stage change, or an open question comes due] --> review[Focused impact review]
-    review --> capprove{{"Stop: you approve the new or changed choices"}}
-    capprove --> plan
+    review --> plan
 ```
 
 ## What you get
 
-`specs/product/architecture-plan.md`, a design doc in seven sections:
+`specs/product/architecture-plan.md`, a design doc that leads with the tech stack and the
+decisions that matter, and leaves out generic practice (tests, secrets, CI) that engineering
+handles anyway:
 
-1. **Context and scope**
-2. **Goals and non-goals**
-3. **Architecture:** an overview diagram with critical flows; technology choices grouped by the
-   five pillars (infrastructure & hosting, code quality & testing, security & data, observability
-   & cost, failure & rollback), including the analytics plan; and a vendors table with what to
-   avoid so each vendor stays swappable
-4. **Alternatives considered**
-5. **Risks and safeguards**, each with the use it gates
-6. **Open questions and deferred work**, each with when it must be settled
-7. **Status**, plus dated architecture impact reviews
+1. **Context, goals and non-goals**, with the goals confirmed by you
+2. **Tech stack:** one table of each part's technology, vendor, status, what to avoid so the
+   vendor stays swappable, and cost
+3. **Key decisions:** why each was chosen for this product, the main alternative, and the cost
+   to reverse it
+4. **Architecture:** an overview diagram with critical flows
+5. **Product-specific notes** across the five pillars (infrastructure & hosting, code quality &
+   testing, security & data, observability & cost, failure & rollback), including the analytics
+   tool and data rules; "standard practice" where there's nothing specific
+6. **Risks and safeguards**, each with the use it gates, including the attack surface (where
+   untrusted input enters and what stops misuse) and the security standard to verify against
+7. **Open questions, deferred work and status**, plus dated architecture impact reviews
 
 How it gets there:
 - It prefers a conventional shape that fits the product (usually a web app with a server, one
   managed database and standard sign-in) and handles risks with ordinary controls, not unusual
   designs.
+- It goes at your pace: the stage on its own, then the goals and non-goals for you to confirm,
+  then an overview of the system and the decisions ahead, then one decision per question with
+  a short comparison table, each framed by what it means for your product before any technical
+  detail. Each question offers "Explain
+  more" if you want a fuller walk-through before choosing.
 - Each question compares the realistic options with their downsides and a recommendation. A
   vendor can wait ("decide later") when the app can run on a local stand-in until a named point,
   such as the first deploy.
-- It always asks about analytics: the metrics that matter, who reads each, PII rules, and when
-  events must arrive. Account setup can wait.
+- It always asks about analytics, but only what the architecture owns: the tool, PII rules, and
+  when events must arrive. The metrics stay in the product spec. Account setup can wait.
 - The agent reviews the whole plan before you see it; you approve once.
-- A later run starts with the change that prompted it, then the open items it touches or that
-  are now due.
-- For a product that is already built but has no plan, it records the system as shipped, says
-  what is fine, what is a risk now and what should change, and asks you only about the changes
-  it recommends.
+- A later run starts with what the plan left open.
 
 Budgets are in USD unless you name another currency. See [SKILL.md](SKILL.md) for the workflow
 and [the template](templates/ARCHITECTURE_PLAN_TEMPLATE.md) for the output.

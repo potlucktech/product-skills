@@ -16,7 +16,8 @@ Instructions for Claude live in [SKILL.md](SKILL.md). This page is for people.
 ```mermaid
 flowchart TD
     start([Repo to audit]) --> stage{{"Confirm the stage:<br/>Finding Product-Market-Fit / Growth / Scale"}}
-    stage --> scan[Run the repo scan script]
+    stage --> surface[Map where untrusted input enters the code;<br/>compare with the architecture plan]
+    surface --> scan[Run the repo scan script]
     scan --> heur[Open every pattern-match hit<br/>and confirm or dismiss it]
     heur --> judge[Check applicable rows for the stage;<br/>cite code or identify evidence needed]
     judge --> manual{Rows the script can't check?}

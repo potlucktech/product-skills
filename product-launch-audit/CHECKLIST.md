@@ -36,6 +36,8 @@ a reason, and leave unverified controls manual.
 | | *If generative AI is used:* check evidence of the planned, use-appropriate output evaluations and their release gates; report missing or unverified evidence without independently judging output quality | judgment |
 | Security & data | No hardcoded secrets | [secrets_in_source] |
 | | Protected data and operations enforce appropriate authentication, authorization and ownership; deliberately public or anonymous endpoints have appropriate abuse, privacy and rate-limit controls | [endpoints_without_auth] |
+| | Each attack-surface entry point (from the plan, plus any found only in the code) has its safeguard verified against evidence, reviewed against the relevant requirements of the plan's named standard (default OWASP ASVS level 1); unmapped entry points are reported | judgment |
+| | Framework and library security defaults (output escaping, cross-site request protection, secure cookies, security headers) are on, or turned off only with a recorded reason | judgment |
 | | Every deploy and cloud token scoped to one environment and the actions it needs; production tokens only in the host's dashboard | [infra_token:*] |
 | | Verify access controls for every relevant data store and table, including ownership isolation; use RLS where applicable or equivalent enforced application/data-access boundaries | [rls] |
 | | Assess local user data against approved storage boundaries, sensitivity, device access and retention; explicitly approved local drafts are not inherently a failure | judgment |
