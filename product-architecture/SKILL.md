@@ -273,12 +273,18 @@ and don't re-explain an accepted choice.
 
 **Agent review.** Write the plan to `specs/product/architecture-plan.md` as Proposed, using
 `templates/ARCHITECTURE_PLAN_TEMPLATE.md`. Then, without being asked and before showing the user
-anything, run the review as its own pass over the written file. Checking while drafting doesn't
-count. Where you can start a subagent, give a fresh reviewer only the spec, the plan and this
-checklist, so it reads with fresh eyes; otherwise re-read the whole file yourself. Fix what it
-finds, and keep a list of each change for the user review. The checklist:
-- every critical flow walks through the diagram with a clear owner for each piece of data and a
-  response to each failure;
+anything, review the written file as its own pass; checking while drafting doesn't count. Where
+you can start a subagent, give a fresh reviewer only the spec, the plan and this checklist;
+otherwise re-read the whole file yourself.
+
+The review checks and cuts; it doesn't design. Fix only architecture gaps: a piece of data with
+no owner, a critical flow that breaks, choices that don't fit together, a risk without a
+safeguard, an entry point without a row. A finding below architecture level (how a limit is
+counted, admin sign-in hardening, scrubbing error reports, per-failure responses) becomes one line
+under "For engineering" in the plan's open-questions section, or is dropped. A finding that would
+change anything the user chose becomes a question for the user review, never an edit. The
+checklist:
+- every critical flow walks through the diagram with a clear owner for each piece of data;
 - the choices fit together (hosting runs the chosen database and runtime, sign-in fits data
   ownership) and nothing uses a vendor feature the plan says to avoid;
 - every place untrusted input enters the diagram has an attack-surface row with a safeguard;
@@ -286,15 +292,21 @@ finds, and keep a list of each change for the user review. The checklist:
   vendor or safeguard has a stand-in or interim boundary and a gate;
 - it is right-sized, each fact appears once, and anything generic (true of any well-built app)
   is cut;
-- the tech stack and key decisions read clearly on their own, without the rest of the plan.
+- the tech stack and key decisions read clearly on their own, without the rest of the plan;
+- the plan is about 1,200–1,500 words; cut repetition and detail before anything else.
 
-Anything that changes a choice the user made goes back to the user.
+**User review.** Show a summary of about 250 words, written out in full in the turn's last
+message:
+- the system in two or three sentences;
+- the tech stack, one line per part, with deferred picks and their gate;
+- the two or three risks that need attention first;
+- the review in one line ("found 6 things, fixed them; 3 noted for engineering");
+- the questions that need the user's call, including any change the review proposed to their
+  choices.
 
-**User review.** Show a one-screen summary: the system in a few lines, the technology choices and
-vendors in one line each (deferred picks with their gate), the risks that need attention first,
-what the agent review found and changed (or that it found nothing), and what is open. Ask for approval or changes; handle a change as
-in the guided session and show the summary again. Don't mark the plan Approved or hand off until
-the user approves the choices and every blocking question.
+Ask for approval or changes. Handle a change as in the guided session and show the summary again.
+Don't mark the plan Approved or hand off until the user approves the choices and every blocking
+question.
 
 ### 5. Hand off and keep current
 

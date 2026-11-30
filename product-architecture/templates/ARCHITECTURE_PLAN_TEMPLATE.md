@@ -62,7 +62,7 @@ services, trust boundaries. Mark later components (P1, P2, option).*
 
 [Plain-language explanation of how it fits together. Describe each component once, here.]
 
-**Critical flows**
+**Critical flows** *(one line per flow, three to five flows; detail belongs to engineering)*
 1. **[Journey]:** [actor → components → data or service → outcome]
 
 ## 5. Product-specific notes
@@ -107,6 +107,8 @@ standard engineering and the launch audit verify against.*
 
 **Deferred**
 - [Feature or control, and when it is revisited]
+
+**For engineering:** [One line per point the review raised below architecture level, or none.]
 
 **Decisions to record as ADRs when built:** [list, or none]
 
