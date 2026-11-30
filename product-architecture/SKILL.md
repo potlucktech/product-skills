@@ -80,10 +80,17 @@ need strong controls now; a popular simple one may not need elaborate infrastruc
 - **Existing code:** read manifests, framework and deployment config, database and auth setup,
   and `specs/engineering/`. Note what is verified with its evidence; never infer a stack from
   skills or docs that don't describe the shipped app.
-- **Existing plan:** start with what it left open: open questions, assumptions, deferred picks
-  and deferred safeguards, and where the code now differs from the plan. Settle what the code or
+- **Existing plan:** start with the change that prompted this run, if there is one. Then raise
+  only what the plan left open that the change touches or that is now due: open questions,
+  assumptions, deferred picks and deferred safeguards, and where the code now differs from the
+  plan. Leave the rest open. Settle what the code or
   specs answer and say how. Bring the rest to the user one at a time, most urgent first, as in
   the guided session below.
+- **Existing product without a plan:** record the shipped system's current choices as they are,
+  with evidence; don't re-ask them as open decisions. Then give an opinion against the five
+  pillars and the product's stage: what is fine as it is, what is a risk now, and what would
+  need to change before the planned change or the next stage. Bring only the recommended changes
+  to the user, one at a time, as in the guided session below.
 
 Ask a focused question only when the answer could change the system shape or a hard-to-reverse
 choice; otherwise record an assumption or open question with a recommended default.
@@ -107,11 +114,12 @@ and name what would justify more.
 5. **Failure & rollback:** likely failures, safe retry, backups and restore, deploy rollback,
    and who acts when recovery is manual.
 
-**Analytics: always ask**, even when setup waits. Agree which metrics matter, starting with the
+**Analytics: always ask**, even when setup waits; ask once, at its place in the guided session
+below. Agree which metrics matter, starting with the
 spec's hypothesis metric, and who or what reads each; every event must feed a named metric,
 report or decision. Recommend a tool, or record "choose before real users". Record the PII rules
 for event data (what is never sent, what is hashed or truncated), applied through the tool's own
-settings and filtering hook, and when events must arrive (default: the hypothesis metric's events
+settings plus its filtering hook or the app's own wrapper, whichever the design uses, and when events must arrive (default: the hypothesis metric's events
 before real users). Session replay and acquisition tracking are not defaults: replay only where
 it answers a real question, with masking, access, retention, disclosure and consent, off for real
 users until verified; acquisition tracking when there is traffic to attribute.
@@ -186,7 +194,8 @@ Anything that changes a choice the user made goes back to the user.
 vendors in one line each (deferred picks with their gate), the risks that need attention first,
 what the agent review changed, and what is open. Ask for approval or changes; handle a change as
 in the guided session and show the summary again. Don't mark the plan Approved or hand off until
-the user approves the choices and every blocking question.
+the user approves the choices and every blocking question. A question is blocking when it must
+be settled before development starts; the rest stay open with their settle-by point.
 
 ### 5. Hand off and keep current
 
@@ -195,7 +204,7 @@ Mark the plan Approved, give the user its path and the open questions, and recom
 without re-asking settled choices or building deferred work early, records durable decisions as
 ADRs, and updates the plan's Status. A deferred component is not drift because it is unbuilt.
 
-For a checkpoint, keep the approved plan and add a dated entry under **Architecture impact
+For a checkpoint, keep the approved plan (redo it only if the user asks) and add a dated entry under **Architecture impact
 reviews**: what changed and why, what it affects, and what it replaces. Ask the user to approve
 only new or changed choices. Once approved, update the affected sections so the plan stays the
 current intended system, and keep the previous decision in the review entry or a superseding ADR.

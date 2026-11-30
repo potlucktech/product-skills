@@ -59,8 +59,9 @@ why.*
 
 #### Observability & cost
 - [Error capture, budget, cost review]
-- **Analytics:** [Counts or identified events, through what wrapper, and the PII rules: what is
-  never sent, what is hashed or truncated, enforced in the wrapper and the tool's settings.]
+- **Analytics:** [Counts or identified events, and the PII rules: what is never sent, what is
+  hashed or truncated, enforced in the tool's settings plus its filtering hook or the app's own
+  wrapper; say which.]
 
   | Metric (hypothesis metric first) | Read by | Events |
   |---|---|---|

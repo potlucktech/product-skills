@@ -9,9 +9,13 @@ is the intended system; what actually shipped lives in `specs/engineering/`.
 
 ```mermaid
 flowchart TD
-    scope[Product spec] --> open{Existing plan?}
-    open -->|yes| oq{{"Settle what it left open first"}}
-    open -->|no| shape
+    scope[Product spec] --> clear{Scope clear?}
+    clear -->|no, new product| scoping{{"Stop: run product-scoping first"}}
+    clear -->|yes| open{Existing plan?}
+    open -->|yes| oq{{"The change that prompted the run first,<br/>then open items it touches or that are due"}}
+    open -->|no, new product| shape
+    open -->|no, product already built| base[Record the shipped system as built;<br/>assess it against the five pillars and stage]
+    base -->|recommended changes only| guided
     oq --> shape[Shape the system: diagram, flows, five pillars, analytics, risks]
     shape --> guided{{"Guided session: one decision at a time, technology then vendor;<br/>you choose, or decide later"}}
     guided -->|you change an earlier choice| effects[Revisit only the choices it affects]
@@ -22,7 +26,8 @@ flowchart TD
     hreview -->|approved| plan[Approved architecture plan]
     plan --> eng[product-engineering]
     checkpoint[Consequential change, stage change, or an open question comes due] --> review[Focused impact review]
-    review --> plan
+    review --> capprove{{"Stop: you approve the new or changed choices"}}
+    capprove --> plan
 ```
 
 ## What you get
@@ -50,7 +55,11 @@ How it gets there:
 - It always asks about analytics: the metrics that matter, who reads each, PII rules, and when
   events must arrive. Account setup can wait.
 - The agent reviews the whole plan before you see it; you approve once.
-- A later run starts with what the plan left open.
+- A later run starts with the change that prompted it, then the open items it touches or that
+  are now due.
+- For a product that is already built but has no plan, it records the system as shipped, says
+  what is fine, what is a risk now and what should change, and asks you only about the changes
+  it recommends.
 
 Budgets are in USD unless you name another currency. See [SKILL.md](SKILL.md) for the workflow
 and [the template](templates/ARCHITECTURE_PLAN_TEMPLATE.md) for the output.
