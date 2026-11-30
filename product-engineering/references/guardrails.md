@@ -17,7 +17,7 @@ applicable safeguards before the data or use they protect is enabled, even at an
 
 ## Setup (once, by a human, in Phase 0)
 
-1. `python scripts/gen_guardrails.py --init --git-hook --ci` copies `templates/guardrails/guardrails.json` to `.agent/guardrails.json` and generates each agent's config from it, the pre-commit hook, and a GitHub Actions workflow. Run it yourself: the generated files are protected from the agent. Commit and push `.github/workflows/guardrails.yml`; nothing else is needed on GitHub.
+1. In a git repo (git is required; GitHub can wait), `python scripts/gen_guardrails.py --init --git-hook` copies `templates/guardrails/guardrails.json` to `.agent/guardrails.json` and generates each agent's config from it and the pre-commit hook. Run it yourself: the generated files are protected from the agent. When GitHub is connected (`GITHUB_SETUP`), re-run it with `--ci` to add the GitHub Actions workflow, then commit and push `.github/workflows/guardrails.yml`; nothing else is needed on GitHub. Until then the pre-commit hook is the only copy of the commit check, and there's no off-machine backup: that's why GitHub is gated before the first deploy from it or the P0 checkpoint.
 2. Write the **baseline guardrails ADR** (`templates/GUARDRAILS_ADR_TEMPLATE.md`) and cite it from the skeleton unit.
 3. Credentials, which the scripts cannot do for you. This is the real boundary, because a shell can dodge pattern checks:
    - The dev database login has no `DELETE`/`DROP`.
@@ -29,7 +29,7 @@ applicable safeguards before the data or use they protect is enabled, even at an
      - **Codex** (`.codex/agents/`): no per-agent lock; a subagent inherits the parent session's sandbox. Low risk: run it as a subagent and rely on the fingerprint. Medium and high risk: run Phase 5 in a fresh `codex --sandbox read-only` session given only the verifier's inputs. If the test command must write (caches, temp databases), use `--sandbox workspace-write` and rely on the fingerprint.
      - Everywhere: `check_loop.py fingerprint` before and after catches anything that slips through.
 
-**Lock only what git can't undo.** Git rolls back edits to tracked files, so those get checks, not locks: commits and pushes are allowed, edits to `history/` and the design system are flagged by `check_loop.py` rather than blocked. Each unit is committed and pushed to its milestone branch at its checkpoint: after asking the user, or without asking when `AUTO_COMMIT` in `CONFIG.md` is `true`. What git can't undo gets a lock:
+**Lock only what git can't undo.** Git rolls back edits to tracked files, so those get checks, not locks: commits and pushes are allowed, edits to `history/` and the design system are flagged by `check_loop.py` rather than blocked. Each unit is committed at its checkpoint: locally on `main` while GitHub is deferred, and pushed to its milestone branch once GitHub is connected (after asking the user, or without asking when `AUTO_COMMIT` in `CONFIG.md` is `true`). What git can't undo gets a lock:
 
 | Locked | Why git doesn't help |
 | :--- | :--- |

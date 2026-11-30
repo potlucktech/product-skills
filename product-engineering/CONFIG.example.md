@@ -62,5 +62,9 @@ CODEX_MODELS: top=gpt-6-astra, mid=gpt-6.1-sol, small=gpt-6-luna
 
 # Invariants & Policy Flags
 REQUIRE_MAKER_VERIFIER_SEPARATION: true
+# GitHub is optional at first: `later` commits each unit locally on main, with no branches or pull requests.
+# Phase 0 asks; its gate is the first unit that deploys from GitHub, or the P0 checkpoint.
+GITHUB_SETUP: later
+# With GitHub: push each unit to the milestone branch without asking (true) or ask at each checkpoint (false).
 AUTO_COMMIT: false
 DETERMINISTIC_LOGIC_ISOLATED: true
