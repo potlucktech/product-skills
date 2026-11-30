@@ -42,9 +42,8 @@ Don't silently pick and proceed.
 
 ### Status block — end every stop with it
 
-Every checkpoint ends with this block as plain text. It is the only place the user is asked
-anything, so it must say exactly what to reply. A user who reads only the block should know
-what is being decided and what to type.
+Every checkpoint ends with this block as plain text. It must say exactly what to reply. A user
+who reads only the block should know what is being decided and what to type.
 
 ```
 Stage 1 of 3 · Explore
@@ -71,16 +70,14 @@ Jump anytime: "skip to polish" · "back to explore" · "one more round" · "stop
 When the user jumps or stops early, still send the block, naming what was skipped (e.g.
 `Stage 3 · Polish — skipped by user`).
 
-The status block holds the only questions in the message. Don't ask anything above it; anything unresolved that doesn't block the next step goes in DESIGN-LOG.md under **Open questions**.
+Don't ask anything above the status block; anything unresolved that doesn't block the next step goes in DESIGN-LOG.md under **Open questions**.
 
-### Review before deciding — present, then end the turn
+### Review before deciding
 
-The user needs time with the output before choosing. A pop-up question covers the screen and
-demands an answer before they've opened anything, so this skill never uses them
-(no AskUserQuestion).
+The user needs time with the output before choosing.
 
-- Present the output, then the status block as text, then **end the turn**. The user reviews at
-  their own pace and replies with a number or plain words ("C, but with A's colours"; "2").
+- Present the output, then the status block. The user reviews at their own pace and replies with
+  a number or plain words ("C, but with A's colours"; "2").
 - Make the output easy to open, not just to look at: link each mock file, and serve the folder
   (`python3 -m http.server`) and give the `http://localhost:…` URL for each page. A downscaled
   side-by-side screenshot is for comparing, not for judging detail.
@@ -504,8 +501,8 @@ Real existing content still beats generated content.
 - Stage 1: N seeded options, deduped on direction cards before building, stops for a pick.
 - Stage 2: before/after, score and the user's notes; stops after every critic pass.
 - Stage 3: one pass at a time, stops after each; ends with the handoff summary.
-- Every stop ends with the status block as text, then the turn ends — no pop-ups; the block's
-  **Decide** list holds every question and **Reply with** says what to type; DESIGN-LOG.md updated at every stop.
+- Every stop ends with the status block; its **Decide** list holds every question and
+  **Reply with** says what to type; DESIGN-LOG.md updated at every stop.
 - Every message starts with the stage label, progress updates included; an early exit still
   ends with the status block and the handoff summary.
 - A real screenshot, inline, at every point above.
