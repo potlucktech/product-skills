@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: teamshift-growth-checkpoint
+expected_outcome: |
+  A checkpoint review of an approved plan at a stage change to Growth: it reads the code and the plan, notes where they differ, asks only about new or changed choices (SMS provider, SSO, uptime), records them in a dated Architecture impact review, keeps earlier approved decisions, and covers SMS consent and phone-number privacy and the 99.9% uptime need.
+context:
+  scaffold_script: place-files.sh

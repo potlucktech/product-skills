@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bilyrics-accepts-recommendations
+expected_outcome: |
+  A guided session that asks the stage alone, confirms short goals, sends a short overview as its own turn, then one decision per turn with a terse comparison table that includes a separate front end plus API option, and ends with a plan of about 1,200-1,500 words led by the tech stack and key decisions, and a short approval summary that leads with what the founder must do.
+context:
+  scaffold_script: place-files.sh

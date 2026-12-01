@@ -1,0 +1,5 @@
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+generator client { provider = "prisma-client-js" }
+model Team { id String @id @default(cuid()) name String plan String @default("starter") members Membership[] shifts Shift[] }
+model Membership { id String @id @default(cuid()) teamId String clerkUserId String role String phone String? team Team @relation(fields: [teamId], references: [id]) }
+model Shift { id String @id @default(cuid()) teamId String startsAt DateTime endsAt DateTime assigneeId String? team Team @relation(fields: [teamId], references: [id]) }
