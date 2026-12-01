@@ -56,6 +56,16 @@ applicable safeguards before the data or use they protect is enabled, even at an
 | `.codex/hooks.json`: the same `guard.py` on `PreToolUse` (`Bash`, `apply_patch`) | Codex | Generated when `CODEX_MODELS` is set. File edits arrive as patch text; the hook checks every `Add`/`Update`/`Delete`/`Move to` path in it. Trust the hook once with `/hooks`; Codex skips new or changed hooks until you do. Codex fails open when a hook errors or times out, so treat this layer as a guardrail, not a boundary. Still set the session's sandbox by hand (workspace-write, approval on request). |
 | `.cursorignore`, `.geminiignore`, `AGENTS.md` block | Gemini, others (and Cursor indexing) | Generated. Secret paths and plain-language rules. Best-effort. |
 
+**Bash rules check commands, not text saved to files.** `guard.py` leaves out heredoc text before it runs the denied-command, deploy-branch, secret-path and protected-path checks, but only when all of these are true:
+- `cat` alone saves it (`cat > plan.md <<'EOF'`) to a listed document, data or code file type (`DATA_EXTS`). Shell scripts, `package.json`, YAML, SQL, Makefiles and files with no extension are still checked.
+- The marker is quoted, or the text has no `$`, backtick or backslash for the shell to expand.
+- The shell text before it is simple enough to show that the heredoc is real, not part of a string or comment.
+- Nothing else in the command looks like it could run the file, such as a shell, `source`, `chmod`, `make`, a database client, or a path or variable where a command starts. Running a saved Python or JavaScript file doesn't count.
+
+If any of these isn't true, or the hook can't tell, it checks the full text. File paths are always checked. Text sent straight to a program (`bash <<EOF`, `python3 - <<EOF`) and other command text, such as commit messages, are also checked. The verifier's command allowlist always checks the full text. Like the other command checks, this is best-effort: it can't see what a file does when run later, whether it was saved by Bash or the Write tool.
+
+Existing repos get this when a person re-runs `gen_guardrails.py`. The updated hook is protected, so it needs a new ADR.
+
 `guard.py` finds the repo from its own location (`.claude/hooks/`), not from the environment, so all three tools enforce the same `.agent/guardrails.json`. `check_loop.py guardrails` fails when `.cursor/` or `.codex/` exists without its hook registered, or when a Cursor verifier lost `readonly: true`.
 
 Repos set up before these adapters existed: add `.cursor/hooks.json`, `.cursor/agents/loop-*.md` and `.codex/hooks.json` to `protected_paths` by hand (with an ADR), then re-run `gen_guardrails.py`. It warns until you do, and likewise until the template's `denied_bash_patterns` are copied in.

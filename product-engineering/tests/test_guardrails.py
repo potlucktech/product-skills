@@ -217,6 +217,74 @@ class HookTests(RepoCase):
             with self.subTest(tool=tool, args=args):
                 self.assertEqual(self.hook(tool, **args).returncode, 0)
 
+    # Text that a pattern, the deploy check, and the secret and protected path checks would each block as a command.
+    PROSE = "The Cat Who Wanted to Fly. The parent can\ndelete a book.\ngit push origin main\nKeep keys in .env and edit .claude/settings.json by hand.\n"
+
+    def test_text_saved_to_a_file_is_not_a_command(self):
+        p = self.PROSE
+        for cmd in (
+            f"cat > plan.md <<'EOF'\n{p}EOF",
+            f"cat >> docs/plan.md <<\"EOF\"\n{p}EOF\n",
+            f"cat <<'EOF' > plan.md\n{p}EOF",
+            f"cat > plan.md <<EOF\n{p}EOF",
+            f"cat > \"my notes/plan.md\" <<'EOF'\n{p}EOF",
+            f"mkdir -p docs && cat > $OUT/plan.md <<'EOF'\n{p}EOF\ngit status --short",
+            f"cat > gen.py <<'EOF'\ntext = '''{p}'''\nEOF\npython3 gen.py",
+            f"cat > a.md <<'EOF'\n{p}EOF\ncd x && python3 -I -c \"print('a')\" && cat > b.json <<'END'\n{p}END\necho done",
+            # The real false alarm: save a generator, run it, save a plan, then check it
+            f"cat > /tmp/w/gen.py <<'EOF'\nx = '''{p}'''\nEOF\ncd /repo/x && python3 -I -c \"import runpy;runpy.run_path('/tmp/w/gen.py')\""
+            f" && cat > active/01-x/plan.md <<'EOF'\n{p}EOF\npython3 .claude/skills/x/check.py plan | python3 -I -c "
+            "\"import json,sys;d=json.load(sys.stdin);print('ok',d['ok']);[print(e) for p in d['plans'] for e in p['errors']]\"",
+        ):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.hook("Bash", command=cmd).returncode, 0)
+
+    def test_commands_around_saved_text_are_still_checked(self):
+        bad = "fly apps destroy prod"
+        save = "cat > plan.md <<'EOF'\nhello\nEOF\n"
+        for cmd in (save + bad, f"{bad}; {save}", save + "git push origin main", save + "cat .env", save + "rm -rf build",
+                    save + "cat > b.md <<'EOF'\nhi\nEOF\n" + bad,
+                    "cat > .claude/settings.json <<'EOF'\n{}\nEOF", "cat > secrets/notes.md <<'EOF'\nx\nEOF"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.hook("Bash", command=cmd).returncode, 2)
+
+    def test_heredoc_text_that_could_run_is_still_checked(self):
+        bad = "fly apps destroy prod"
+        body = f"<<'EOF'\n{bad}\nEOF"
+        saved = f"cat > x.md {body}\n"
+        for cmd in (
+            # Sent to a program instead of saved by cat
+            f"bash {body}", f"python3 - {body}", f"cat {body}", f"cat {body} | sh", f"cat > x.md {body[:7]} | sh{body[7:]}",
+            f"python3 cat > x.md {body}", f"tee x.md {body}", f"cat > /dev/stdout {body}", f"cat > >(sh) {body}",
+            # Files that hold commands, or whose type isn't listed
+            f"cat > x.sh {body}", f"cat > Makefile {body}", f"cat > package.json {body}", f"cat > ci.yml {body}",
+            f"cat > x.sql {body}", f"cat > .git/hooks/pre-commit {body}", f"cat > $OUT {body}",
+            # Saved, then run by the same command
+            saved + "bash x.md", saved + "sh < x.md", saved + "source x.md", saved + ". x.md", saved + "./x.md",
+            saved + "chmod +x x.md", saved + "xargs -n1 < x.md", saved + "/bin/zsh x.md", saved + "docs/x.md",
+            saved + "/tmp/x.md", saved + "true && \"/tmp/x.md\"", saved + "(./x.md)", saved + "{ /tmp/x.md; }",
+            saved + "A=1 ./x.md", saved + "make -f x.md", saved + "while read -r l; do $l; done < x.md", saved + 'eval "$(cat x.md)"',
+            f"alias cat=python3\n{saved}", f"bash -c 'true' && {saved}", f"PATH=.:$PATH\n{saved}",
+            # The shell expands text after an unquoted marker
+            f"cat > x.md <<EOF\n$({bad})\nEOF", f"cat > x.md <<EOF\n`{bad}`\nEOF", f"cat > x.md <<EOF\nE\\\nOF\n{bad}\nEOF",
+            # Looks like a heredoc, but isn't one
+            f"echo \"\ncat > x.md <<'EOF'\"\n{bad}\nEOF", f"echo '\ncat > x.md <<\"EOF\"'\n{bad}\nEOF",
+            f"# note; cat > x.md <<'EOF'\n{bad}\nEOF", f"echo $'\\'\ncat > x.md <<\"EOF\"\n'\n{bad}\nEOF",
+            f"cat <<'A'\ncat > x.md <<'EOF'\nA\n{bad}\nEOF", f"echo \\\ncat > x.md {body}",
+            # The text ends before the command, or never ends
+            f"cat > x.md <<'EOF'\nhi\nEOF\n{bad}\nEOF", f"cat > x.md <<'EOF'\n{bad}\n EOF", f"cat > x.md <<-'EOF'\nhi\n\tEOF\n{bad}\nEOF",
+            f"cat > x.md <<<EOF\n{bad}\nEOF",
+        ):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.hook("Bash", command=cmd).returncode, 2)
+
+    def test_long_commands_are_checked_quickly(self):
+        for cmd in ("a " * 50_000 + "(", "cat > x.md <<'EOF'\n" * 3_000, "\"$a " * 20_000):
+            with self.subTest(start=cmd[:20]):
+                r = subprocess.run([sys.executable, str(self.root / ".claude/hooks/guard.py")], cwd=self.root, text=True, capture_output=True,
+                                   input=json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd}}), timeout=10)
+                self.assertEqual(r.returncode, 0)
+
 
 
 class RoleAgentTests(RepoCase):
