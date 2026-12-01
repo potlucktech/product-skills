@@ -166,11 +166,21 @@ Work out the system privately first, so the conversation only carries real decis
   apply (generative AI, personal or sensitive data, payments, healthcare, copyrighted or
   user-posted content, consequential decisions) and the main delivery risks. For each, the
   safeguard, how it is verified, and the use it gates; what can wait, with its interim boundary.
-  For generative AI, cover data sent to providers, their retention and training terms, misuse and
-  a proportionate evaluation. Flag where qualified legal or domain advice is needed. When the
-  spec involves regulated data (health, payments, children's or financial data), gate real data
-  on a qualified compliance review of the whole design, besides any vendor agreements, and never
-  call the design compliant. A deferral never overrides a guardrail.
+  For generative AI, see AI features below. Flag where qualified legal or domain advice is
+  needed. When the spec involves regulated data (health, payments, children's or financial data),
+  gate real data on a qualified compliance review of the whole design, besides any vendor
+  agreements, and never call the design compliant. A deferral never overrides a guardrail.
+- **AI features.** For each feature that calls a model, decide what shapes the system and record
+  it: what data goes to the provider, and its retention and training terms; whether the model only
+  suggests or also acts, and if it acts, which tools and permissions it gets (the least the
+  feature needs); where a human approves, at minimum before anything irreversible (send, delete,
+  pay, publish); what users see and what the app falls back to when the model is wrong, slow or
+  unavailable; a cost ceiling per user or per day, so a loop or abuse can't run up the bill; and
+  the quality bar before release (what "good enough" means for this feature, not how it is
+  tested). Never let one feature combine private data, untrusted content (web pages, emails,
+  uploads, other users' text) and a way to send data out, without a human approving each send:
+  injected instructions in the untrusted content can make the model leak the data. Gate real
+  users on the quality bar and the approvals being in place.
 - **Attack surface.** Start from the security baseline above. List each place untrusted input
   enters (public or signed-out endpoints, sign-in, content one user shows to others, URLs or files
   the server fetches for users, webhooks, model prompts), who can reach it, what it can touch, and
@@ -249,6 +259,8 @@ re-read the whole file yourself. The review checks and cuts; it doesn't design:
 - the security baseline holds: public entry points are named with their limits, and the plan
   says where ownership will be enforced, carried in the data from the start and enforced
   everywhere before real data;
+- each AI feature records what it may do, where a human approves, its fallback, cost ceiling and
+  quality bar, and none combines private data, untrusted content and a way out without approval;
 - each risk and attack-surface entry has a safeguard and a gate; each deferral has a stand-in or
   interim boundary and a settle-by point;
 - nothing from "what doesn't belong" above is in it, and each fact appears once.
