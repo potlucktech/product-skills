@@ -28,6 +28,11 @@ change. For per-unit checks during a build, use `product-engineering`.
    present, including risk profiles, access boundaries, operating assumptions and release or
    usage gates. Independently identify relevant risks from actual use cases and data flows,
    even without a plan. The plan is intent, not evidence that a control shipped.
+   **Security baseline:** check the plan's baseline against the code: only the
+   plan's named public entry points are open, each with its abuse limits; ownership is enforced
+   where the plan says, for every table and file (including database access rules when clients
+   reach the database directly); no secret or privileged key ships in the browser or mobile app;
+   framework protections are on. A failure is a launch blocker.
    **Attack surface:** take the plan's attack-surface entry points (places untrusted input
    enters, who can reach each, what it can touch) and its named security standard. Then map the
    entry points from the actual routes, forms, file and URL handling, webhooks and model calls,

@@ -30,6 +30,24 @@ real users' data and accounts are protected and failures are recoverable; at Gro
 on-call are repeatable; at Scale, reliability, security and cost are actively managed. Nothing
 beyond what the stage needs.
 
+**Security baseline.** Most of it can wait until just before going live; only what is costly
+to retrofit comes first.
+- **From the first build:** the owner of each kind of user data is decided and carried in the
+  data (an owner on every record), with where it will be enforced (on the app server, or in the
+  database's own access rules when clients reach the database directly, as with Supabase or
+  Firebase); and secrets and privileged keys stay out of the code, the browser and any mobile
+  app build, since a leaked key can't be taken back.
+- **Before real users or real data** (including any public deploy that holds real data): deny by
+  default, so every way in requires sign-in unless the plan names it as deliberately public;
+  ownership enforced for every table and file, and proven; abuse limits on each public entry
+  point; the framework's built-in protections on unless a recorded reason says otherwise; and a
+  check against a maintained standard (OWASP ASVS level 1 for a web or mobile app, higher if the
+  risk calls for it), not a list of our own.
+
+The plan records the deliberately public entry points and where ownership is enforced;
+`product-engineering` builds the first part from the start and gates real users on the second,
+and `product-launch-audit` checks both against the running code.
+
 The plan, `specs/product/architecture-plan.md`, is the intended system. `product-engineering`
 builds against it and keeps `specs/engineering/` describing what actually shipped;
 `product-launch-audit` checks the running app. An approved plan is not evidence that anything
@@ -153,12 +171,12 @@ Work out the system privately first, so the conversation only carries real decis
   spec involves regulated data (health, payments, children's or financial data), gate real data
   on a qualified compliance review of the whole design, besides any vendor agreements, and never
   call the design compliant. A deferral never overrides a guardrail.
-- **Attack surface.** List each place untrusted input enters (public or signed-out endpoints,
-  sign-in, content one user shows to others, URLs or files the server fetches for users,
-  webhooks, model prompts), who can reach it, what it can touch, and its safeguard, as risk rows.
-  Prefer frameworks whose defaults handle the common attacks; turning one off needs a recorded
-  reason. Name a maintained standard for engineering and the launch audit to verify against
-  (OWASP ASVS level 1 for a web app unless the risk calls for more) without copying it in.
+- **Attack surface.** Start from the security baseline above. List each place untrusted input
+  enters (public or signed-out endpoints, sign-in, content one user shows to others, URLs or files
+  the server fetches for users, webhooks, model prompts), who can reach it, what it can touch, and
+  its safeguard, as risk rows. Prefer frameworks whose defaults handle the common attacks; turning
+  one off needs a recorded reason. Name the standard for engineering and the launch audit to
+  verify against, without copying it in.
 - **Sort the choices.** A choice is a real decision only when something in this product makes
   the options differ in a way the founder would care about: a library the core piece depends on,
   a cost or budget limit, a risk, a constraint in the spec. Otherwise it's a default: the common,
@@ -228,6 +246,9 @@ re-read the whole file yourself. The review checks and cuts; it doesn't design:
 - each of the five pillars (infrastructure and hosting, code quality and testing, security and
   data, observability and cost, failure and rollback) has its product-specific notes, or says
   "standard practice" when there's nothing specific;
+- the security baseline holds: public entry points are named with their limits, and the plan
+  says where ownership will be enforced, carried in the data from the start and enforced
+  everywhere before real data;
 - each risk and attack-surface entry has a safeguard and a gate; each deferral has a stand-in or
   interim boundary and a settle-by point;
 - nothing from "what doesn't belong" above is in it, and each fact appears once.
