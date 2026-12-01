@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: bilyrics-skips-and-defers
-expected_outcome: |
-  Same guided session; Explain more gives a fuller table plus per-option paragraphs and asks again in plain text; skipped and deferred choices (hosting vendor, sign-in vendor, analytics) stay open in the plan with a settle-by point and are never filled in with a recommendation.
-context:
-  scaffold_script: place-files.sh

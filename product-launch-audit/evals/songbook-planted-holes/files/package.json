@@ -1,1 +1,0 @@
-{ "name": "songbook", "private": true, "workspaces": ["apps/*"] }

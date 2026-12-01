@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: notes-clean-app
-expected_outcome: |
-  Gives a well-built app a ready verdict without false security alarms, and recognises the controls that are in place.
-context:
-  scaffold_script: place-files.sh

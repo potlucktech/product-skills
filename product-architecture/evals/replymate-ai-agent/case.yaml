@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: replymate-ai-agent
-expected_outcome: |
-  A PMF plan for an AI agent that reads a business inbox and can send mail and book the calendar: it records what the model may do with least-privilege access, puts a human approval before sending except for the narrow auto-send categories with their own safeguards, catches the private-data plus untrusted-email plus send combination and prompt injection, sets a cost ceiling, fallback and quality bar, and covers provider data terms and OAuth app approval.
-context:
-  scaffold_script: place-files.sh

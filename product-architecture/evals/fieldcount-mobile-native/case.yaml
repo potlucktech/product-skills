@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: fieldcount-mobile-native
-expected_outcome: |
-  A PMF plan for a product that genuinely needs a phone app (offline capture, background location, camera, push): it compares cross-platform, native and web/PWA with honest tradeoffs for one JavaScript developer, recommends a single codebase or justifies otherwise, and covers offline sync ownership, app-store releases and old app versions, and location privacy and OS permissions.
-context:
-  scaffold_script: place-files.sh

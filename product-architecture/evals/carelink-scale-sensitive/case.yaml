@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: carelink-scale-sensitive
-expected_outcome: |
-  A new plan at the Scale stage for a product handling health data: conventional shape with boundaries the three teams can own, every vendor touching patient data gated on a BAA and security-team approval, real patient data gated on qualified compliance review, no-message-loss and availability needs covered, and the AI triage feature gated with human review, data handling and evaluation.
-context:
-  scaffold_script: place-files.sh

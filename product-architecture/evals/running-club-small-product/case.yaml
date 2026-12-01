@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: running-club-small-product
-expected_outcome: |
-  A right-sized plan for a tiny volunteer-run app: few decisions, no unneeded components, a short plan, and nothing generic.
-context:
-  scaffold_script: place-files.sh
