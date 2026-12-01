@@ -48,6 +48,11 @@ that follows directly from another decision.*
 - **Main alternative:** [what it offered, and why it lost here]
 - **Cost to reverse:** [low / medium / high, and what changing it would take]
 
+**Defaults and smaller picks** *(proposed defaults, choices confirmed as a group, and
+low-stakes vendors; one line each)*
+- **[Pick, e.g. "Postmark for sign-in email"]:** [why] · alternative: [option] · cost to reverse:
+  [low, and what changing it would take]
+
 ## 4. Architecture
 
 ```mermaid
@@ -67,11 +72,13 @@ services, trust boundaries. Mark later components (P1, P2, option).*
 
 ## 5. Product-specific notes
 
-*Only what this product needs beyond standard practice. A pillar with nothing specific says
-"Standard practice" in one line.*
+*Only what this product needs beyond standard practice, stated as what must be true, not how
+engineering builds or tests it (no test kinds or counts, library settings or CI steps). A pillar
+with nothing specific says "Standard practice" in one line.*
 
 - **Infrastructure & hosting:** [ ]
-- **Code quality & testing:** [e.g. the core module tested against golden sets; AI evaluation if any]
+- **Code quality & testing:** [what must hold for quality, e.g. "romanization accuracy is
+  measured against golden sets before release"; how it is tested is engineering's call]
 - **Security & data:** [what each store owns, who can read it, retention and deletion, data sent
   to third parties]
 - **Observability & cost:** [ ]
