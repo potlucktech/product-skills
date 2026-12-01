@@ -296,13 +296,15 @@ checklist:
 - the plan is about 1,200–1,500 words; cut repetition and detail before anything else.
 
 **User review.** Show a summary of about 250 words, written out in full in the turn's last
-message:
-- the system in two or three sentences;
-- the tech stack, one line per part, with deferred picks and their gate;
-- the two or three risks that need attention first;
-- the review in one line ("found 6 things, fixed them; 3 noted for engineering");
-- the questions that need the user's call, including any change the review proposed to their
-  choices.
+message. Lead with what the user has to do, because that is the point of the message:
+- **Needs you:** approval, plus each question that needs the user's call (including any change
+  the review proposed to their choices), and only the risks that need the founder to act or
+  decide, such as arranging a legal review. Name what each one needs and by when.
+- **For reference, below that:** the system in two or three sentences; the tech stack, one line
+  per part, with deferred picks and their gate; and the review in one line ("found 6 things,
+  fixed them; 3 noted for engineering"). Other risks stay in the plan: engineering builds and
+  checks their safeguards, and the launch audit checks them again, so the summary doesn't list
+  them.
 
 Ask for approval or changes. Handle a change as in the guided session and show the summary again.
 Don't mark the plan Approved or hand off until the user approves the choices and every blocking
