@@ -5,8 +5,9 @@ Installed to .claude/hooks/guard.py by scripts/gen_guardrails.py and registered 
 .cursor/hooks.json (preToolUse, beforeReadFile) and .codex/hooks.json (PreToolUse). Each harness's
 event is normalized to Claude Code's tool names first. Blocks only what git can't undo:
 secret reads (they reach the model provider), edits to the guardrails themselves, commands that
-destroy uncommitted work or act outside the repo, and pushing the deploy branch (releases go through the milestone pull request). Best-effort: a shell can dodge pattern checks,
-so the credentials and sandbox are the real boundary.
+destroy uncommitted work or act outside the repo, and pushing the deploy branch (releases go through the milestone pull request).
+Bash rules check commands, not text a heredoc only saves to a data file (see command_text).
+Best-effort: a shell can dodge pattern checks, so the credentials and sandbox are the real boundary.
 """
 
 import fnmatch
@@ -32,6 +33,53 @@ VERIFIER_ALLOW = ("cd", "ls", "cat", "head", "tail", "wc", "grep", "rg", "git di
 CHECKER_RE = re.compile(r"python3?\s+\S*check_loop\.py(?:\s|$)")
 HARMLESS_REDIRECT = re.compile(r"\d?>&\d|\d?>\s*/dev/null")
 SHELL_ESCAPE = re.compile(r">|\$\(|`|--output")
+
+# Bash rules check commands, not text that `cat > file <<'EOF'` only saves. See command_text().
+DATA_EXTS = {".md", ".txt", ".json", ".html", ".css", ".csv", ".svg", ".py", ".js", ".mjs", ".jsx", ".ts", ".tsx"}
+COMMAND_FILES = {"package.json"}  # a listed type, but it holds commands
+_TARGET = r'''"[\w./~$@%+:, -]+"|[\w./~$@%+:,-]+'''
+_MARKER = r"""'\w+'|"\w+"|\w+"""
+SAVE_HEREDOC = re.compile(
+    r"(?:\A|(?<=[\n;])|(?<=&&)|(?<=\|\|))[ \t]*cat[ \t]*"
+    rf"(?:>>?[ \t]*(?P<target1>{_TARGET})[ \t]*<<[ \t]*(?P<marker1>{_MARKER})"
+    rf"|<<[ \t]*(?P<marker2>{_MARKER})[ \t]*>>?[ \t]*(?P<target2>{_TARGET}))[ \t]*(?=\n)")
+# Shell text where every quote is closed, with no comments, escapes, subshells or other heredocs. After
+# text like this, a heredoc that looks real is real, not part of a string or comment.
+PLAIN_SHELL = re.compile(r'''(?:[\w\s./~:=@%+,;&|>-]|\$\w+|\$\{\w+\}|'[^']*'|"(?:[^"\\`$]|\$\w+|\$\{\w+\})*")*''')
+# Signs that the rest of the command may run a saved file: a shell, a program that runs other commands,
+# or a path or variable where a command starts.
+MAY_RUN_FILE = re.compile(
+    r"\b(?:ba|z|da|k|c|tc|fi|s)?sh\b"
+    r"|\b(?:alias|busybox|chmod|command|crontab|env|eval|exec|function|just|launchctl|make|mariadb|mysql|nohup"
+    r"|osascript|parallel|psql|source|sqlite3|sudo|xargs)\b|\bPATH="
+    r"|(?:^|[\n;&|]|\b(?:do|then|else|if|while|until)\b)[ \t]*(?:\w+=\S*[ \t]+)*[\"']?(?:[$~./]|[\w-]+/)"
+    r"|[({][ \t]*(?:\w+=\S*[ \t]+)*(?:[$~./]|[\w-]+/)", re.IGNORECASE)  # no quote here: f('/a') is code, not a command
+
+
+def command_text(cmd: str) -> str:
+    """`cmd` without heredoc text that is only saved to a data file. If unsure, returns `cmd` unchanged.
+
+    Text is left out only when `cat` alone saves it to a listed file type, the shell can't expand it,
+    and nothing else in the command looks like it could run the file. File paths are always kept, so
+    the secret and protected path rules still apply.
+    """
+    kept, pos = "", 0
+    while m := SAVE_HEREDOC.search(cmd, pos):
+        if not PLAIN_SHELL.fullmatch(cmd[pos:m.start()]):
+            break
+        target = Path((m["target1"] or m["target2"]).strip('"'))
+        marker = m["marker1"] or m["marker2"]
+        start = m.end() + 1
+        end = re.compile(rf"^{re.escape(marker.strip(chr(34) + chr(39)))}$", re.MULTILINE).search(cmd, start)
+        if not end or target.suffix.lower() not in DATA_EXTS or target.name.lower() in COMMAND_FILES:
+            break
+        if str(target).startswith(("/dev/", "/proc/")):
+            break
+        if marker[0] not in "'\"" and re.search(r"[\\`$]", cmd[start:end.start()]):
+            break  # unquoted marker: the shell expands the text
+        kept, pos = kept + cmd[pos:start], end.end()
+    text = kept + cmd[pos:]
+    return cmd if MAY_RUN_FILE.search(text) else text
 
 
 def verifier_check(cfg: dict, tool: str, args: dict) -> str | None:
@@ -126,7 +174,7 @@ def check(cfg: dict, tool: str, args: dict) -> str | None:
             return f"{path} is guardrail config; change it by hand and record an ADR"
         return None
     if tool == "Bash":
-        cmd = args.get("command", "")
+        cmd = command_text(args.get("command", ""))
         for pat in cfg.get("denied_bash_patterns", []):
             if re.search(pat, cmd, re.IGNORECASE):
                 return f"command blocked by guardrail pattern {pat!r}"

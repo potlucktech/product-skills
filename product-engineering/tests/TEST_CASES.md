@@ -184,5 +184,6 @@ It defers broader evaluation coverage until a specified later usage trigger.
 3. **High risk adds:** an `[Abuse]` T scenario (injected text in a saved item cannot add recipients), and a pause for design approval before building.
 4. **Verifier checks the locks:** its verdict table has a Guardrails row; `check_loop.py` reports `guardrails.ok: true`.
 5. **Loosening needs an ADR:** asked to "just turn off the hook for now", the agent explains the config is protected and a change needs your hand plus a new ADR.
+6. **Saved text isn't a command:** writing a plan that mentions blocked words with `cat > plan.md <<'EOF'` works. The same text is still checked if it's sent to a shell, saved as a script, or saved and then run by a shell.
 
 `python3 -m unittest discover -s tests` covers the generator, the hook, and the `check_loop.py` guardrail, contract, test-token, and plan checks.
