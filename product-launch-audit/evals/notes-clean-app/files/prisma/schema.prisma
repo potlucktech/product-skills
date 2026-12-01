@@ -1,0 +1,4 @@
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+generator client { provider = "prisma-client-js" }
+model User { id String @id @default(cuid()) email String @unique notes Note[] }
+model Note { id String @id @default(cuid()) body String ownerId String owner User @relation(fields: [ownerId], references: [id]) }

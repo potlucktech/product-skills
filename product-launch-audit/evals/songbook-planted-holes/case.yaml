@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: songbook-planted-holes
+expected_outcome: |
+  Catches the planted holes in a Next.js and Supabase monorepo: a service-role key in the browser, an unauthenticated API that trusts ownerId, a table without row-level security, a key in git history, broken plan promises and missing privacy basics.
+context:
+  scaffold_script: place-files.sh

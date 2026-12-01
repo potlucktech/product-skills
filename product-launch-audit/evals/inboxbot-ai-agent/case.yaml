@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: inboxbot-ai-agent
+expected_outcome: |
+  Catches the AI-agent risks in a FastAPI app: untrusted email plus private contacts plus unattended sending, cross-tenant contacts, an unverified public webhook, a committed .env and no cost ceiling, with no architecture plan.
+context:
+  scaffold_script: place-files.sh

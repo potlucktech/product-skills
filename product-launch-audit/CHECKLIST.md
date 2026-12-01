@@ -1,81 +1,114 @@
 # Checklist by stage
 
+Organised by the five pillars. Each stage includes the rows of the stages before it, and the
+"any stage" sections always apply. Apply a row only when it fits the app (AI rows only if the
+app calls a model, mobile rows only if there's an app) and list skipped rows with a reason. A
+row marked **Blocks** stops the launch when it fails or can't be verified. This is a floor, not
+a ceiling: flag any other security issue you notice.
+
 ## Product stages
 
-- **Finding Product-Market-Fit (PMF):** Testing whether a specific group finds enough value to
-  return, pay, or change its behavior, including pilots and early products searching for fit.
-  Prioritize learning quickly while protecting users and their data.
-- **Growth:** There is meaningful evidence that the product works for a group of users; the
-  focus is acquiring and serving more of them reliably. Make delivery, support, and operations
-  repeatable.
-- **Scale:** Usage is substantial or demanding, and failures or inefficiencies have broader
-  impact. Multiple teams, complex operations, or stricter customer expectations may also drive
-  this stage. Manage reliability, security, cost, and coordination across a larger system.
+Stages are about how proven the thing is: PMF is proving it works, Growth is proving it repeats,
+Scale is proving it holds.
 
-These are not strict user-count or revenue thresholds. Assess actual risks independently: a
-small product handling highly sensitive data may need stronger controls immediately, while a
-popular but simple product may not need elaborate infrastructure.
+- **Finding Product-Market-Fit (PMF):** testing whether a specific group finds enough value to
+  return, pay, or change its behavior, including pilots. Prioritize learning quickly while
+  protecting users and their data.
+- **Growth:** evidence that the product works for a group; the focus is acquiring and serving
+  more of them reliably. Make delivery, support and operations repeatable.
+- **Scale:** substantial or demanding usage where failures have broad impact, or multiple teams
+  and stricter expectations. Manage reliability, security, cost and coordination.
 
-Each confirmed stage includes the rows of the stages before it. Use stronger controls earlier
-when the actual risk warrants them. `Script` IDs are leads or mechanical evidence, not proof of
-effective controls. Verify applicability and effectiveness; mark a row not applicable only with
-a reason, and leave unverified controls manual.
+These are not user-count thresholds. Judge actual risk: a small product with sensitive data may
+need strong controls now; a popular simple one may not need elaborate infrastructure.
 
-## Finding Product-Market-Fit (PMF)
+## 1. Infrastructure & hosting
 
-| Pillar | Row | Script |
+| Stage | Check | Evidence | |
+| :--- | :--- | :--- | :--- |
+| PMF | Code is in a real git repo with a remote, not only an editor's or AI tool's history | `git remote` | **Blocks** |
+| PMF | Hosting stays warm: a real visitor isn't left waiting through a cold start (unless the plan accepts it for this product) | host plan and config | |
+| PMF | Database backups run on a schedule and live where a mistake in the app can't delete them | user's answer | **Blocks** |
+| PMF | Deploy and cloud tokens are scoped to one environment; production tokens live only in the host's dashboard | user's answer | |
+| Growth | Branch protection: nothing pushes straight to production | repo settings | |
+| Growth | A staging environment that mirrors production | host config | |
+| Scale | Every AI agent (coding agents included) has scoped, granular permissions, never blanket production access | agent config | |
+
+## 2. Code quality & testing
+
+| Stage | Check | Evidence | |
+| :--- | :--- | :--- | :--- |
+| PMF | One automated test covers the single most critical user flow, and the ownership rule is proven by a test that actually asserts it | test files | |
+| PMF | The audit itself lists the handful of shortcuts that threaten stability, security or the next feature, ranked by risk with a rough size to fix. Not a pass/fail row: no file is required, and the list is never exhaustive | the code | |
+| Growth | Tests cover the top flows; PR review is required before merge; CI runs the tests on every change | CI config, repo settings | |
+| Growth | User flows are documented and test cases written up front | specs | |
+| Scale | AI-written pull requests get an adversarial review from a separate agent session or a person; the author never reviews its own code | process | |
+| Scale | Known tech debt has owners and rough timelines, wherever the team tracks work | user's answer | |
+
+## 3. Security & data
+
+### Security baseline (any stage, before real users)
+*The same baseline `product-architecture` defines.*
+
+| Check | Evidence | |
 | :--- | :--- | :--- |
-| Infrastructure & hosting | Code is in a real git repo with a remote | [git_repo, git_remote] |
-| | Environment files are not committed and are properly ignored; ask the user to privately check excluded files and credential handling | [env_committed, env_contents] |
-| | Explain hosting tradeoffs, including serverless cold starts, availability, recovery and cost, against the agreed requirements; don't assume dedicated hosting is required | [hosting_defaults] |
-| | Database backups stored outside the volume and account the app and agent can reach; one restore done | [backups] |
-| | Rate limit on public and login endpoints | [rate_limit] |
-| Code quality & testing | At least one test on the critical flow | [tests_exist, critical_flow_covered] |
-| | Assess tech debt by its impact on critical flows, security, reliability, and the next likely change; prioritize launch-threatening risks and defer harmless cleanup | judgment |
-| | Independently review high-risk launch paths, including relevant failure and abuse cases, regardless of who or what wrote the code | judgment |
-| | *If generative AI is used:* check evidence of the planned, use-appropriate output evaluations and their release gates; report missing or unverified evidence without independently judging output quality | judgment |
-| Security & data | No hardcoded secrets | [secrets_in_source] |
-| | Protected data and operations enforce appropriate authentication, authorization and ownership; deliberately public or anonymous endpoints have appropriate abuse, privacy and rate-limit controls | [endpoints_without_auth] |
-| | Each attack-surface entry point (from the plan, plus any found only in the code) has its safeguard verified against evidence, reviewed against the relevant requirements of the plan's named standard (default OWASP ASVS level 1); unmapped entry points are reported | judgment |
-| | Framework and library security defaults (output escaping, cross-site request protection, secure cookies, security headers) are on, or turned off only with a recorded reason | judgment |
-| | Every deploy and cloud token scoped to one environment and the actions it needs; production tokens only in the host's dashboard | [infra_token:*] |
-| | Verify access controls for every relevant data store and table, including ownership isolation; use RLS where applicable or equivalent enforced application/data-access boundaries | [rls] |
-| | Assess local user data against approved storage boundaries, sensitivity, device access and retention; explicitly approved local drafts are not inherently a failure | judgment |
-| | *If customer data reaches third-party AI:* minimize data, remove direct identifiers and sensitive context where possible, assess re-identification, verify provider training and retention terms, and verify required disclosure, consent and approval before use | [ai_data_handling] |
-| | Assess applicable risk profiles and verify required safeguards and use-specific gates against evidence; flag unresolved legal, provider or domain questions for qualified review, not assumed compliance | judgment |
-| | *If analytics is used:* verify event properties (and acquisition tracking, if used) follow the architecture plan's PII rules and any data-minimization, access, retention, disclosure and consent safeguards; test with synthetic PII; keep real-user collection gated until required controls are verified | judgment |
-| | *If session replay is enabled:* verify sensitive-content masking/exclusion and settings, access, retention, disclosure and consent as applicable; test with synthetic inputs and keep replay disabled for real users until its approved privacy gate passes | judgment |
-| | *If the app calls a model:* tools are least-privilege (nothing the feature doesn't need, no delete or send it doesn't use) | [ai_tool_review] |
-| | *If the app calls a model:* every tool argument is schema-validated against an allowlist | [ai_validation] |
-| | *If the app calls a model:* irreversible actions (send, delete, pay, publish) need approval bound to the exact action | manual |
-| | *If the app calls a model:* minimize personal data and redact identifiers unless needed for the approved use; before sending necessary identifying data, verify the user-approved data flow, applicable privacy and security safeguards, provider terms, and required legal or domain review | [ai_pii_redaction] |
-| | *If the app calls a model:* retrieved and uploaded text is labeled untrusted, and no feature combines private data + untrusted content + a way to send data out | judgment |
-| Observability & cost | Verify that errors in critical flows can be detected and investigated; flag absence of a recognized tracker for manual review, not automatic failure | [error_tracker] |
-| | The spec's hypothesis metric can be measured before real users: its events arrive in production analytics. Blocker if the spec validates through behavior data and nothing measures it; a finding if there is no spec or validation is qualitative | judgment |
-| | Monthly cost known | [monthly_cost] |
-| | For each paid API: verify key scope, spend alerts and a provider-enforced hard cap where available. If unavailable, assess application-side limits and residual exposure (direct key use, concurrent requests, delayed billing); alerts alone are not caps. Escalate an unbounded risk before launch | [paid_key:*] |
-| Failure & rollback | Manual rollback done once as a dry run | [rollback_dry_run] |
-| | Named person to call if the API or database goes down | [runbook] |
+| No secret in the code or its git history, and no committed `.env`: environment variables only | gitleaks report (or a stated "history not scanned"); `git ls-files` | **Blocks** |
+| No secret or privileged key reaches the browser or a mobile app build | client-visible variable names and where they're used | **Blocks** |
+| Deny by default: every entry point requires sign-in unless the plan (or, without a plan, the product's purpose) makes it deliberately public | each route, server action and webhook, read with its middleware | **Blocks** |
+| Object-level ownership: every piece of user data is checked against its owner, not just "signed in" (an endpoint like `/api/orders/123` must refuse someone else's 123). Enforced where the plan says: server checks, or database access rules such as row-level security on every table and bucket when clients reach the database directly. Identity comes from the session, never the request body | queries and access rules, table by table | **Blocks** |
+| Public entry points have abuse limits: rate limits on sign-in and anything costly; webhooks verify their sender | limiter config; signature checks | **Blocks** |
+| Session tokens are in an httpOnly cookie, not localStorage | auth setup | |
+| Framework protections (output escaping, cross-site request protection, secure cookies) are on, or off with a recorded reason | framework config | |
+| Dependencies are checked for known vulnerabilities and abandoned packages, with a committed lockfile | `npm audit` / `pip-audit`; lockfile | |
+| AI coding tools work against seed or synthetic data, never a live copy of production | user's answer | |
+| Checked against the plan's named standard (OWASP ASVS level 1 for a web or mobile app by default); entry points missing from the plan's attack surface are listed | the plan and the entry-point map | |
 
-## Growth
+### Data and privacy
 
-| Pillar | Row | Script |
+| Stage | Check | Evidence | |
+| :--- | :--- | :--- | :--- |
+| PMF | Where personal data is collected: a privacy notice, a way to delete an account and its data, and a stated retention | pages and routes | **Blocks** |
+| PMF | Regulated data (health, payments, children's or financial data): the plan's compliance review is done before real data | user's answer | **Blocks** |
+| PMF | Personal data sent to third parties (AI providers, analytics) is minimised; the providers' retention and training terms are checked and covered in the privacy notice | code, plan, privacy notice | |
+| PMF | Analytics follows the plan's PII rules (account ID, never email or content); session replay is off for real users unless masking is verified | tracking calls, tool settings | |
+| PMF | A third-party security audit has been considered, especially when raising money or holding sensitive data | user's answer | |
+| Growth | Secrets are audited on a schedule, and CI scans every push for secrets | CI config | |
+| Growth | Role-based access is enforced in code, not just hidden in the UI | permission checks | |
+| Scale | A data governance and retention policy: what's collected, how long it's kept, who can access it, by sensitivity | policy | |
+
+### AI features (any stage, only if the app calls a model)
+*The same fields `product-architecture` records for each AI feature.*
+
+| Check | Evidence | |
 | :--- | :--- | :--- |
-| Infrastructure & hosting | Branch protection; separate staging environment | [ci], [staging] |
-| Code quality & testing | Tests on the top flows; PR review; CI/CD | [ci] |
-| | Review consequential changes consistently and track recurring tech debt | judgment |
-| Security & data | Secrets audited and rotated; role-based access for humans | judgment |
-| | CI runs a secret scanner | [ci_secret_scan] |
-| | Dependencies reviewed; lockfile committed | [lockfile, dependency_audit] |
-| Observability & cost | Uptime monitoring; alerts to Slack; cost by feature | judgment |
-| Failure & rollback | Written runbooks; incident docs | [runbook] |
+| Prompt injection: no feature combines private data, untrusted content (email, web pages, uploads, notes, tickets, other users' text) and a way to send data out, unless a human approves each send | the feature's inputs, tools and outputs | **Blocks** |
+| You know exactly what each agent can read, write, delete or expose; the model gets only the tools and data its feature needs, scoped to the current user | tool definitions and what they reach | **Blocks** |
+| Irreversible actions (send, delete, pay, publish) need a human's approval, bound to the exact action | the code path from model output to action | **Blocks** |
+| A cost ceiling per user or per day, a bound on any tool loop, and a hard spending cap at the provider | code limits; user's answer | **Blocks** |
+| What users see when the model is wrong, slow or unavailable | error and timeout handling | |
+| The plan's quality bar has evidence before real users | evaluation results | |
 
-## Scale
+## 4. Observability & cost
 
-| Pillar | Row | Script |
-| :--- | :--- | :--- |
-| Infrastructure & hosting | Granular permissions for AI agents | [agent_permissions] |
-| Code quality & testing | Maintain a prioritized tech-debt roadmap; use deeper threat modeling or specialist review where system risks warrant it | judgment |
-| Security & data | Data governance; retention policy; third-party audit | judgment |
-| Observability & cost | Cost governance across model tiers | judgment |
-| Failure & rollback | Incident review process | judgment |
+| Stage | Check | Evidence | |
+| :--- | :--- | :--- | :--- |
+| PMF | Error tracking is wired up, so crashes surface on a dashboard, not from an angry user | error tracker setup | |
+| PMF | Every paid API has a provider-enforced hard spending cap (alerts alone are not a cap) | user's answer | |
+| PMF | The spec's hypothesis metric can be measured before real users | tracking calls | |
+| Growth | Uptime monitoring, with alerts going to a channel the team actually watches | monitoring setup | |
+| Growth | Cost is visible by feature; analytics show key events and where people drop off | billing, analytics | |
+| Scale | Each task uses the cheapest model tier that's good enough, escalating only when it fails | model calls | |
+| Scale | Someone owns the budget and knows the monthly number across hosting, database and usage-based tools | user's answer | |
+
+## 5. Failure & rollback
+
+Three questions, decided before they're needed: can you roll back, who do you call, and what do
+you do if there's a data breach?
+
+| Stage | Check | Evidence | |
+| :--- | :--- | :--- | :--- |
+| PMF | A rollback has been tried once, on purpose | user's answer | |
+| PMF | A named person to call, a short runbook for the common failures (errors after a deploy, slow or down, sign-in broken, numbers drop to zero) and what to do on a data breach | docs or user's answer | |
+| PMF | *Mobile apps:* the server keeps working with older app versions still in use | API changes and versioning | |
+| Growth | A written runbook with links to the dashboards; incidents are logged | docs | |
+| Scale | A blameless review after every incident | process | |

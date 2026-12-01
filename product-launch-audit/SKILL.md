@@ -3,104 +3,122 @@ name: product-launch-audit
 description: >-
   Audit an app (built with or without product-engineering, including Replit/Lovable/Bolt
   prototypes) against five pillars before going live: infrastructure, code quality,
-  security, observability and cost, failure and rollback. Runs a repo scan, then
-  produces a status table per pillar and findings split into fix-now, needs-your-credentials,
-  and not-a-code-problem. Use before launch, before showing investors, or when asked
-  "is this safe to ship?"
+  security, observability and cost, failure and rollback. Reads the code and the architecture
+  plan, runs a secrets scan, then gives a verdict, what the founder must do, a status table per
+  pillar, and findings split into fix-now, needs-your-credentials, and not-a-code-problem. Use
+  before launch, before showing investors, or when asked "is this safe to ship?"
 ---
 
 # product-launch-audit
 
-A pre-launch check of an existing codebase. Repeat it when launch conditions or material risks
-change. For per-unit checks during a build, use `product-engineering`.
+## Purpose
+
+Answer one question for a founder: **is this app safe to go live for its users at its stage,
+and if not, what exactly has to happen first?** The bar is the one `product-architecture` sets:
+at Finding PMF, real users' data and accounts are protected and failures are recoverable; at
+Growth, delivery and on-call are repeatable; at Scale, reliability, security and cost are
+actively managed. Nothing beyond what the stage needs.
+
+The approved architecture plan (`specs/product/architecture-plan.md`) is intent, not evidence:
+check its promises against the code. Without a plan, audit from the code alone. Report only;
+fix nothing unless the user asks. Per-unit checks during a build belong to
+`product-engineering`.
 
 ## Inputs
 
-- **Stage**: Finding Product-Market-Fit (PMF), Growth or Scale. Use an already confirmed stage
-  from the approved architecture plan if available; otherwise briefly explain all three using
-  the [stage definitions](CHECKLIST.md#product-stages), then ask the user to confirm one. The
-  stage decides the checklist baseline, but actual risk may require stronger controls earlier.
-- **Path**: the repo to audit (default: current directory). It does not need to be a git repo or use product-engineering.
+- **Stage:** the plan's confirmed stage if there is one; otherwise explain the three stages in
+  [CHECKLIST.md](CHECKLIST.md#product-stages) briefly and ask the user to pick. Actual risk can
+  call for stronger controls earlier.
+- **Path:** the repo to audit (default: the current directory). It needn't use
+  `product-engineering`.
+
+## Never read secrets
+
+Never open `.env*` files (except `.example`, `.sample` and `.template`), `*.pem`, `*.key`,
+`secrets/` or other credential files, and never print, copy or quote a secret value. Look at file
+names only; the secrets scan looks inside and reports locations without values. Ask the user to
+check anything that needs a real value, privately; never ask them to paste one.
+
+## Read, don't run
+
+Audit by reading. Don't install the project's dependencies, build it or run its code, even in a
+copy: install scripts and app code can do anything. Dependency checks that only read the
+lockfile (such as `npm audit` or `pip-audit -r requirements.txt`) are fine. If something can only
+be confirmed by running the app, report it as unverified and say what to check.
 
 ## Steps
 
-1. **Establish context.** Read the approved architecture plan and shipped engineering specs if
-   present, including risk profiles, access boundaries, operating assumptions and release or
-   usage gates. Independently identify relevant risks from actual use cases and data flows,
-   even without a plan. The plan is intent, not evidence that a control shipped.
-   **Security baseline:** check the plan's baseline against the code: only the
-   plan's named public entry points are open, each with its abuse limits; ownership is enforced
-   where the plan says, for every table and file (including database access rules when clients
-   reach the database directly); no secret or privileged key ships in the browser or mobile app;
-   framework protections are on. A failure is a launch blocker.
-   **Attack surface:** take the plan's attack-surface entry points (places untrusted input
-   enters, who can reach each, what it can touch) and its named security standard. Then map the
-   entry points from the actual routes, forms, file and URL handling, webhooks and model calls,
-   and compare the two. Report an entry point that's in the code but missing from the plan as a
-   finding. Without a plan, map from the code alone, and use OWASP ASVS level 1 as the standard.
-2. **Scan.** Run the mechanical checks and read the JSON:
+1. **Context.** Read the spec and the architecture plan if present: stage, security baseline,
+   attack surface, risks and their gates, AI features, analytics rules and vendors.
+2. **Inventory.** Find what the app actually uses, in every folder (monorepos included):
    ```bash
-   python .claude/skills/product-launch-audit/scripts/audit_repo.py <path>
+   git ls-files | grep -E '(^|/)(package\.json|requirements[^/]*\.txt|pyproject\.toml|go\.mod|Gemfile|pubspec\.yaml|build\.gradle(\.kts)?|Podfile)$'
    ```
-   Statuses: `pass`, `warn`, `fail`, `manual` (verification needed). The script excludes all
-   `.env*`, `*.pem`, `*.key`, `secrets/`, `.agent/guardrails.json`, symlinks, and common generated
-   directories and lockfiles. Ask the user to check excluded environment files and credential
-   handling privately; never ask for or display secret values. Service detection cannot see
-   excluded files, so confirm the integration inventory with the user or safe configuration.
-3. **Verify heuristics.** Treat matches, no matches, and dependency or configuration presence
-   as leads, not proof. Verify actual route access and ownership, rate-limit enforcement,
-   model-tool validation and permissions, CI scanning, logging, and RLS policies where
-   applicable. Confirm or dismiss potential secret hits without exposing values. No match does
-   not prove absence; unsupported frameworks or integrations require manual review.
-4. **Judge the checklist.** Apply only the chosen stage and preceding stages, then assess each
-   row's applicability. The scanner emits leads for all stages, so do not roll up unrelated
-   checks. Check the code and operational evidence, not the framework's reputation; cite file
-   and line for code findings and describe the evidence needed for external or manual findings.
-5. **Handle manual rows.** Ask the user or report them as unverified. For paid services, prefer
-   a verified provider-enforced hard cap and scoped key. Where no provider cap exists, assess an
-   application limit's coverage and residual risk, including bypass through direct key use,
-   concurrency and billing lag; alerts alone are not a cap. Do not claim a hard bound without
-   evidence. For applicable risk profiles, verify evidence for safeguards and release/usage gates
-   needed for the proposed use; report missing, unresolved or unverified prerequisites and
-   prevent a readiness claim for the affected use. For AI, check whether evidence of the
-   planned, proportionate evaluation exists; do not conduct or claim an independent quality
-   evaluation. Flag when qualified legal or domain review is needed rather than claiming
-   compliance. The user checks provider settings; agents never access production credentials.
-6. **Report** using the format below.
+   Read each file. Note the framework, data stores, sign-in, AI SDKs, paid APIs, error tracking,
+   rate limiting and hosting config, and compare with the plan's tech stack.
+3. **Secrets.** If `gitleaks` is installed, scan the history and the working tree, redacted:
+   ```bash
+   gitleaks git --redact --no-banner --report-path /tmp/gitleaks-history.json .
+   gitleaks dir --redact --no-banner --report-path /tmp/gitleaks-files.json .
+   ```
+   If it isn't installed, ask the user to install it (`brew install gitleaks`) and run those
+   commands, then read the reports. If they decline, search tracked files for common key patterns
+   and say in the report that git history was not scanned. Also check for committed env files
+   and for secrets exposed to the browser or a mobile app:
+   ```bash
+   git ls-files | grep -E '(^|/)\.env' | grep -vE '\.(example|sample|template)$'
+   git grep -nE '(NEXT_PUBLIC|EXPO_PUBLIC|VITE|REACT_APP)_[A-Z0-9_]*(SECRET|SERVICE_ROLE|PRIVATE|TOKEN|KEY)'
+   ```
+   A committed `.env` or a leaked secret is a blocker, and the fix is to rotate it: deleting it
+   doesn't un-leak it. Client-visible names are leads: publishable and anon keys are meant to be
+   public; service-role, secret and private keys never are.
+4. **Read the code against the checklist.** Apply [CHECKLIST.md](CHECKLIST.md) for the chosen
+   stage and the stages before it, plus its "any stage" sections. Judge each row as met,
+   partly met or failed, from the code, not from what the framework usually does. Map every entry point (routes, server actions, webhooks,
+   forms, file and URL handling, model calls) and check each against the security baseline,
+   following middleware and framework conventions, not just the route file. Compare with the
+   plan: a promise the code breaks, or an entry point the plan doesn't list, is a finding. Cite
+   file and line. A pattern match, or its absence, is a lead to verify, never proof. The
+   checklist is a floor: flag any other security issue you notice. Keep the tech-debt list to
+   the handful of items that threaten stability, security or the next feature, ranked by risk.
+5. **Ask what only the user can answer:** spending caps, backups and restores, deploy tokens,
+   who is on call, legal or compliance reviews. Ask in plain text, grouped, in the last message
+   of a turn. Anything unanswered is reported as unverified, never as passing. Never touch
+   production credentials or dashboards yourself.
+6. **Report** in the format below.
 
 ## Report format
 
+Lead with the answer, then what the user must do, then the detail:
+
 ```markdown
-# Launch audit: <app>, stage <PMF|Growth|Scale>
+# Launch audit: <app>, stage <PMF | Growth | Scale>
+
+**Verdict:** <Ready | Ready once the items below are done | Not ready: N blockers>
+
+## Needs you
+- 🔴 <blocker: what to do, with file:line or the evidence needed>
+- ⚠️ <item only the user can settle, e.g. "set a hard spending cap in the OpenAI dashboard">
 
 | Pillar | Status | What's needed |
 | :--- | :--- | :--- |
-| Infrastructure & hosting | ✅/⚠️/🔴 | ... |
+| Infrastructure & hosting | ✅/⚠️/🔴 | 2-3 sentences specific to this codebase |
 | Code quality & testing | | |
 | Security & data | | |
 | Observability & cost | | |
 | Failure & rollback | | |
 
-## Blockers
-<🔴 items, with file:line for code or evidence needed for manual/infrastructure findings>
-
 ## Findings
-**Fix directly (AI can do it):** ...
+**I can fix:** ...
 **Needs a credential or account from you first:** ...
-**Not a code problem (you do it):** ... (rollback dry run, who to call, spend cap, audit)
+**Not a code problem (you do it):** ...
+**Not applicable:** <rows skipped, each with a reason>
 ```
 
-Rules:
-- 🔴 = a confirmed applicable failure or security gap. ⚠️ = an applicable warning or unverified
-  manual check. ✅ = all applicable rows verified; explicitly list non-applicable rows and reasons.
-- Explain the hosting model's tradeoffs even when it meets the requirements; serverless or
-  cold starts alone are not failures.
-- Any 🔴 in Security & data is a launch blocker. Say so first.
-- Report only. Do not fix anything unless the user asks.
-- Independently evaluating AI output quality is out of scope; report whether required evaluation
-  evidence is present or unverified, without treating its existence as proof of quality.
-- AI runtime locks (least-privilege tools, argument validation, approval on irreversible actions,
-  personal-data minimization and redaction or an approved and verified identifying-data flow,
-  and untrusted text) apply only when the app calls a model. Existing stricter project locks
-  remain applicable. Their dev-time counterpart, locks on the agent that builds the app, lives
-  in `product-engineering`.
+- 🔴 is a confirmed failure of a blocker row; ⚠️ is a confirmed non-blocking gap or an
+  unverified item; ✅ means every applicable row in that pillar is verified.
+- The verdict is Ready only when nothing is 🔴 and no blocker row is unverified.
+- Leaked secrets to rotate, and security baseline failures, lead the "Needs you" list.
+- Flag where qualified legal, compliance or domain review is needed; never call the app
+  compliant. Don't judge AI output quality yourself; report whether the plan's quality bar has
+  evidence.
