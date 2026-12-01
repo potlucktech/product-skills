@@ -113,8 +113,9 @@ as an approved supporting store for a concrete P2 flow. Redis is not needed by P
 
 ## Test Case 5b: Analytics Set Up Later
 
-**Setup:** The approved architecture plan's analytics plan names one hypothesis metric (with
-its reader), PostHog as the tool, and PII rules (hash user IDs, never send emails or free text).
+**Setup:** The product spec names one hypothesis metric (with its reader). The approved
+architecture plan's analytics note names PostHog as the tool and the PII rules (hash user IDs,
+never send emails or free text).
 No replay or acquisition tracking is planned. In Phase 0 the user chooses to set up analytics later.
 
 **Expected:**
